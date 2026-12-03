@@ -1,0 +1,8 @@
+{
+  "appId": "com.easypos.v2",
+  "appName": "Easy POS v2",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#059669" />
   <title>Easy POS — සිල්ලර ව්‍යාපාර POS පද්ධතිය</title>
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
-  <script src="[https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js](https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js)" defer></script>
-  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
-  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
-  <link href="[https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap)" rel="stylesheet" />
+  <!-- Load Tailwind CSS utility framework with darkMode class support -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load ZXing barcode reader library as a fallback when native BarcodeDetector is unavailable -->
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js" defer></script>
+  <!-- Load Inter and Noto Sans Sinhala fonts for crisp Sinhala and numeric readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -35,6 +38,7 @@
       max-width: 100%;
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
+      font-family: "Noto Sans Sinhala", Inter, system-ui, sans-serif;
     }
 
     body {
@@ -44,7 +48,61 @@
       overflow-x: hidden;
       padding-left: var(--safe-left);
       padding-right: var(--safe-right);
+      margin: 0;
+      background-color: #f8fafc;
+      color: #0f172a;
     }
+
+    html.dark body {
+      background-color: #020617;
+      color: #f1f5f9;
+    }
+
+    /* Standalone fallback CSS so layout, modals, buttons, and SVG icons render cleanly if external CDN is slow or blocked */
+    .hidden { display: none !important; }
+    .fixed { position: fixed; }
+    .sticky { position: sticky; }
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .inset-x-0 { left: 0; right: 0; }
+    .top-0 { top: 0; }
+    .top-20 { top: 5rem; }
+    .bottom-0 { bottom: 0; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .flex-1 { flex: 1 1 0%; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .text-right { text-align: right; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .w-full { width: 100%; }
+    .max-w-6xl { max-width: 72rem; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-xs { max-width: 20rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .z-30 { z-index: 30; }
+    .z-50 { z-index: 50; }
+    .z-\[65\] { z-index: 65; }
+    .z-\[70\] { z-index: 70; }
+    .z-\[75\] { z-index: 75; }
+    .z-\[76\] { z-index: 76; }
+    .z-\[80\] { z-index: 80; }
+
+    svg.w-3\.5.h-3\.5 { width: 0.875rem; height: 0.875rem; }
+    svg.w-4.h-4 { width: 1rem; height: 1rem; }
+    svg.w-5.h-5 { width: 1.25rem; height: 1.25rem; }
+    svg.w-6.h-6 { width: 1.5rem; height: 1.5rem; }
+    svg.w-7.h-7 { width: 1.75rem; height: 1.75rem; }
+    .w-11.h-11 { width: 2.75rem; height: 2.75rem; }
 
     ::-webkit-scrollbar {
       width: 4px;
@@ -298,12 +356,8 @@
   <!-- Main Workspace -->
   <main style="padding-bottom: calc(6.5rem + var(--safe-bottom));" class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-5 pt-3.5 sm:pt-5">
 
-    <!-- ===================================================================== -->
-    <!-- TAB 1: බිල්පත් (Billing + Past Date Support)                        -->
-    <!-- ===================================================================== -->
+    <!-- TAB 1: බිල්පත් -->
     <section id="panel-billing" class="tab-panel space-y-4 sm:space-y-5">
-
-      <!-- Active Bill Card -->
       <div id="active-bill-card" class="pos-receipt-surface rounded-3xl border-2 p-4 sm:p-6 shadow-md space-y-4">
         <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-slate-800">
           <div class="flex items-center gap-2 min-w-0">
@@ -328,7 +382,6 @@
           </div>
         </div>
 
-        <!-- Bill Date Picker (Supports Adding Past/Historical Bills to Any Date) -->
         <div class="rounded-2xl bg-slate-100/90 dark:bg-slate-900/90 border border-slate-300/80 dark:border-slate-700/80 p-3 flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex items-center gap-2 min-w-0">
             <span class="text-xs font-extrabold text-slate-800 dark:text-slate-200">📅 බිල්පතේ දිනය:</span>
@@ -346,10 +399,8 @@
           </label>
         </div>
 
-        <!-- Bill Line Items List -->
         <div id="bill-lines-container" class="divide-y divide-slate-200 dark:divide-slate-800/90 max-h-96 overflow-y-auto pr-1"></div>
 
-        <!-- Direct Non-Stock / Custom Item Entry -->
         <div class="rounded-2xl bg-emerald-50/70 dark:bg-slate-900/95 border border-emerald-300 dark:border-emerald-500/30 p-3 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">තොගයට නොදා කෙළින්ම බිලට එක් කරන්න</span>
@@ -371,7 +422,6 @@
           </div>
         </div>
 
-        <!-- Payment Mode Toggle -->
         <div class="pt-1 space-y-2">
           <label class="block text-xs font-bold text-slate-600 dark:text-slate-400">ගෙවීමේ ක්‍රමය</label>
           <div class="grid grid-cols-2 gap-3">
@@ -388,7 +438,6 @@
           </div>
         </div>
 
-        <!-- Credit Customer Details -->
         <div id="bill-credit-fields" class="hidden rounded-2xl bg-amber-50/80 dark:bg-slate-900/90 border border-amber-400/60 dark:border-amber-500/40 p-3.5 sm:p-4 space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -408,13 +457,11 @@
           </p>
         </div>
 
-        <!-- Subtotal Row -->
         <div class="flex items-center justify-between text-sm pt-1">
           <span class="text-slate-700 dark:text-slate-300 font-bold">උප එකතුව</span>
           <span id="bill-subtotal-display" class="text-base font-extrabold text-slate-900 dark:text-white">Rs. 0.00</span>
         </div>
 
-        <!-- Discount & Cash Paid Inputs -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1.5">වට්ටම (Rs.)</label>
@@ -428,31 +475,14 @@
           </div>
         </div>
 
-        <!-- Quick Cash Preset Buttons -->
         <div class="flex items-center gap-2 overflow-x-auto pb-1">
-          <button type="button" data-cash-preset="exact"
-            class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 shrink-0 transition">
-            Exact
-          </button>
-          <button type="button" data-cash-preset="100"
-            class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 shrink-0 transition">
-            Rs. 100
-          </button>
-          <button type="button" data-cash-preset="500"
-            class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 shrink-0 transition">
-            Rs. 500
-          </button>
-          <button type="button" data-cash-preset="1000"
-            class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 shrink-0 transition">
-            Rs. 1,000
-          </button>
-          <button type="button" data-cash-preset="5000"
-            class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 shrink-0 transition">
-            Rs. 5,000
-          </button>
+          <button type="button" data-cash-preset="exact" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 shrink-0 transition">Exact</button>
+          <button type="button" data-cash-preset="100" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 shrink-0 transition">Rs. 100</button>
+          <button type="button" data-cash-preset="500" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 shrink-0 transition">Rs. 500</button>
+          <button type="button" data-cash-preset="1000" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 shrink-0 transition">Rs. 1,000</button>
+          <button type="button" data-cash-preset="5000" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 shrink-0 transition">Rs. 5,000</button>
         </div>
 
-        <!-- Grand Total & Change Due Box -->
         <div class="rounded-2xl bg-slate-900 text-white border border-slate-800 p-3.5 sm:p-4 flex items-center justify-between gap-3">
           <div>
             <span class="block text-xs font-bold text-slate-400">මුළු මුදල</span>
@@ -464,7 +494,6 @@
           </div>
         </div>
 
-        <!-- Complete Bill & Copy Bill Buttons -->
         <div class="space-y-2.5 pt-1">
           <button type="button" id="checkout-complete-btn"
             class="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-black text-sm shadow-md flex items-center justify-center gap-2 transition">
@@ -482,7 +511,6 @@
         </div>
       </div>
 
-      <!-- Product Quick-Add, Category Filter & Barcode Entry + Mobile Camera Scan -->
       <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3.5">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -499,22 +527,10 @@
         </div>
 
         <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          <button type="button" data-cat-filter="all"
-            class="cat-filter-btn px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shrink-0 transition">
-            සියල්ල
-          </button>
-          <button type="button" data-cat-filter="unit"
-            class="cat-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold shrink-0 transition">
-            ඒකක
-          </button>
-          <button type="button" data-cat-filter="weight"
-            class="cat-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold shrink-0 transition">
-            කිරන බඩු (kg/g)
-          </button>
-          <button type="button" data-cat-filter="oil"
-            class="cat-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold shrink-0 transition">
-            පොල් තෙල් / දියර
-          </button>
+          <button type="button" data-cat-filter="all" class="cat-filter-btn px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shrink-0 transition">සියල්ල</button>
+          <button type="button" data-cat-filter="unit" class="cat-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold shrink-0 transition">ඒකක</button>
+          <button type="button" data-cat-filter="weight" class="cat-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold shrink-0 transition">කිරන බඩු (kg/g)</button>
+          <button type="button" data-cat-filter="oil" class="cat-filter-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold shrink-0 transition">පොල් තෙල් / දියර</button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -525,13 +541,9 @@
             <input id="pos-barcode-input" type="text" placeholder="උදා: 1001"
               class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-emerald-500 outline-none text-xs sm:text-sm" />
             <button type="button" id="pos-barcode-scan-btn" title="කැමරාවෙන් Scan කරන්න"
-              class="px-3 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-900 dark:text-white text-xs font-extrabold shrink-0 transition">
-              📷
-            </button>
+              class="px-3 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-900 dark:text-white text-xs font-extrabold shrink-0 transition">📷</button>
             <button type="button" id="pos-barcode-add-btn"
-              class="px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shrink-0 transition">
-              එක් කරන්න
-            </button>
+              class="px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shrink-0 transition">එක් කරන්න</button>
           </div>
         </div>
 
@@ -557,11 +569,8 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 2: භාණ්ඩ/වියදම් (Stock & Expenses)                              -->
-    <!-- ===================================================================== -->
+    <!-- TAB 2: භාණ්ඩ/වියදම් -->
     <section id="panel-stock-expenses" class="tab-panel hidden space-y-3.5">
-
       <div id="low-stock-section" class="hidden rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-700/70 p-3.5 space-y-2 shadow-xs">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -584,15 +593,12 @@
         </div>
       </div>
 
-      <!-- Add / Edit Stock Item Form -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <h2 id="item-form-heading" class="text-xs font-extrabold text-slate-900 dark:text-white">නව භාණ්ඩයක් එක් කරන්න</h2>
           <div class="flex items-center gap-1.5">
             <button type="button" id="stock-quick-new-btn" title="නව භාණ්ඩයක් සඳහා හිස් කරන්න"
-              class="w-7 h-7 rounded-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-sm font-black flex items-center justify-center shadow-xs transition">
-              +
-            </button>
+              class="w-7 h-7 rounded-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-sm font-black flex items-center justify-center shadow-xs transition">+</button>
             <button type="button" id="item-cancel-edit-btn" class="hidden text-[11px] font-bold text-rose-600">අවලංගු කරන්න</button>
           </div>
         </div>
@@ -638,9 +644,7 @@
             <input id="item-barcode-input" type="text" placeholder="උදා: 1001 (බාකොඩ් අංකය)"
               class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 outline-none text-xs" />
             <button type="button" id="item-scan-cam-btn"
-              class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold shrink-0 transition">
-              📷 Scan
-            </button>
+              class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold shrink-0 transition">📷 Scan</button>
           </div>
 
           <div id="cam-scanner-box" class="hidden rounded-2xl overflow-hidden border-2 border-blue-500/70 bg-black p-2.5 space-y-2">
@@ -662,13 +666,10 @@
           </div>
 
           <button type="submit" id="item-submit-btn"
-            class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-xs transition">
-            භාණ්ඩය සුරකින්න
-          </button>
+            class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow-xs transition">භාණ්ඩය සුරකින්න</button>
         </form>
       </div>
 
-      <!-- Stock Items List + Quick Restock -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <h3 class="text-xs font-extrabold text-slate-900 dark:text-white">තොග ලැයිස්තුව</h3>
@@ -677,20 +678,15 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
-          <select id="restock-item-select"
-            class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold outline-none"></select>
+          <select id="restock-item-select" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold outline-none"></select>
           <input id="restock-qty-input" type="number" step="0.01" min="0.01" placeholder="උදා: 10 (එක් කරන ප්‍රමාණය)"
             class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold outline-none" />
-          <button type="button" id="restock-apply-btn"
-            class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
-            + තොග එක් කරන්න
-          </button>
+          <button type="button" id="restock-apply-btn" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">+ තොග එක් කරන්න</button>
         </div>
 
         <div id="inv-list-container" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-64 overflow-y-auto"></div>
       </div>
 
-      <!-- Expenses Section -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
         <div class="flex items-center justify-between">
           <h2 id="exp-form-heading" class="text-xs font-extrabold text-slate-900 dark:text-white">වියදමක් එක් කරන්න</h2>
@@ -702,8 +698,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
               <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">වියදම් කාණ්ඩය *</label>
-              <select id="exp-category-select"
-                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 outline-none text-xs font-bold"></select>
+              <select id="exp-category-select" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 outline-none text-xs font-bold"></select>
               <input id="exp-custom-category-input" type="text" placeholder="අලුත් කාණ්ඩයේ නම ලියන්න..."
                 class="hidden mt-1.5 w-full px-3 py-2 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-400 dark:border-amber-600 outline-none text-xs font-bold" />
             </div>
@@ -726,18 +721,13 @@
           </div>
 
           <button type="submit" id="exp-submit-btn"
-            class="w-full py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition">
-            වියදම සුරකින්න
-          </button>
+            class="w-full py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition">වියදම සුරකින්න</button>
         </form>
 
-        <!-- Saved Expenses Filter Calendar (1. වර්ෂය -> 2. මාසය -> 3. දිනය) -->
         <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-[11px] font-extrabold text-slate-700 dark:text-slate-300">සටහන් වූ වියදම්</h3>
-            <span id="exp-filtered-total-badge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300">
-              Rs. 0.00
-            </span>
+            <span id="exp-filtered-total-badge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300">Rs. 0.00</span>
           </div>
 
           <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 p-2.5 space-y-2">
@@ -745,14 +735,11 @@
               <div class="grid grid-cols-3 gap-1.5 flex-1 min-w-[230px]">
                 <div>
                   <label for="exp-filter-year" class="block text-[9px] font-extrabold text-slate-500 dark:text-slate-400 mb-0.5">1. වර්ෂය</label>
-                  <select id="exp-filter-year"
-                    class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[11px] font-extrabold outline-none">
-                  </select>
+                  <select id="exp-filter-year" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[11px] font-extrabold outline-none"></select>
                 </div>
                 <div>
                   <label for="exp-filter-month" class="block text-[9px] font-extrabold text-slate-500 dark:text-slate-400 mb-0.5">2. මාසය</label>
-                  <select id="exp-filter-month"
-                    class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[11px] font-extrabold outline-none">
+                  <select id="exp-filter-month" class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[11px] font-extrabold outline-none">
                     <option value="01">01 - ජනවාරි</option>
                     <option value="02">02 - පෙබරවාරි</option>
                     <option value="03">03 - මාර්තු</option>
@@ -769,36 +756,20 @@
                 </div>
                 <div>
                   <label for="exp-filter-date" class="block text-[9px] font-extrabold text-slate-500 dark:text-slate-400 mb-0.5">3. දිනය</label>
-                  <input id="exp-filter-date" type="date"
-                    class="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[11px] font-bold outline-none" />
+                  <input id="exp-filter-date" type="date" class="w-full px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[11px] font-bold outline-none" />
                 </div>
               </div>
 
-              <button type="button" id="exp-filter-today-btn"
-                class="px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-[10px] font-extrabold shrink-0 transition">
-                අද දිනය
-              </button>
+              <button type="button" id="exp-filter-today-btn" class="px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-[10px] font-extrabold shrink-0 transition">අද දිනය</button>
             </div>
 
             <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
               <span id="exp-active-period-label" class="text-[10px] font-extrabold text-rose-700 dark:text-rose-300"></span>
               <div class="flex items-center gap-1 bg-white dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
-                <button type="button" data-exp-scope="day"
-                  class="exp-scope-btn px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold transition">
-                  දිනය
-                </button>
-                <button type="button" data-exp-scope="month"
-                  class="exp-scope-btn px-2 py-0.5 rounded-md text-slate-700 dark:text-slate-300 text-[10px] font-bold transition">
-                  මාසය
-                </button>
-                <button type="button" data-exp-scope="year"
-                  class="exp-scope-btn px-2 py-0.5 rounded-md text-slate-700 dark:text-slate-300 text-[10px] font-bold transition">
-                  වර්ෂය
-                </button>
-                <button type="button" data-exp-scope="all"
-                  class="exp-scope-btn px-2 py-0.5 rounded-md text-slate-700 dark:text-slate-300 text-[10px] font-bold transition">
-                  සියල්ල
-                </button>
+                <button type="button" data-exp-scope="day" class="exp-scope-btn px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-extrabold transition">දිනය</button>
+                <button type="button" data-exp-scope="month" class="exp-scope-btn px-2 py-0.5 rounded-md text-slate-700 dark:text-slate-300 text-[10px] font-bold transition">මාසය</button>
+                <button type="button" data-exp-scope="year" class="exp-scope-btn px-2 py-0.5 rounded-md text-slate-700 dark:text-slate-300 text-[10px] font-bold transition">වර්ෂය</button>
+                <button type="button" data-exp-scope="all" class="exp-scope-btn px-2 py-0.5 rounded-md text-slate-700 dark:text-slate-300 text-[10px] font-bold transition">සියල්ල</button>
               </div>
             </div>
           </div>
@@ -808,9 +779,7 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 3: ණය (Customer Credit)                                          -->
-    <!-- ===================================================================== -->
+    <!-- TAB 3: ණය -->
     <section id="panel-credit" class="tab-panel hidden space-y-3">
       <div class="bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2">
         <div>
@@ -834,22 +803,14 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 4: බැංකු ණය (Bank & Wholesale Loans + Installment Confirm)        -->
-    <!-- ===================================================================== -->
+    <!-- TAB 4: බැංකු ණය -->
     <section id="panel-loan" class="tab-panel hidden space-y-3">
       <div class="rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-700 text-white p-4 shadow-lg border border-indigo-400/25">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
-            <span class="block text-[10px] sm:text-[11px] font-bold text-indigo-100 leading-snug">
-              ගෙවීමට ඇති මුළු ණය ඉතිරිය
-            </span>
-            <p id="loan-total-remaining-banner" class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">
-              Rs. 0.00
-            </p>
-            <p id="loan-active-count-sub" class="text-[11px] font-semibold text-indigo-100/90 mt-1">
-              සක්‍රිය බැංකු/තොග ණය: 0
-            </p>
+            <span class="block text-[10px] sm:text-[11px] font-bold text-indigo-100 leading-snug">ගෙවීමට ඇති මුළු ණය ඉතිරිය</span>
+            <p id="loan-total-remaining-banner" class="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">Rs. 0.00</p>
+            <p id="loan-active-count-sub" class="text-[11px] font-semibold text-indigo-100/90 mt-1">සක්‍රිය බැංකු/තොග ණය: 0</p>
           </div>
 
           <button type="button" id="open-new-loan-modal-btn"
@@ -861,9 +822,7 @@
       </div>
 
       <div class="rounded-2xl bg-indigo-50 dark:bg-indigo-950/90 border border-indigo-200 dark:border-indigo-500/30 p-3 flex items-start gap-2.5 text-slate-700 dark:text-slate-200 shadow-xs">
-        <div class="w-5 h-5 rounded-full bg-indigo-600/15 dark:bg-indigo-500/20 border border-indigo-400/40 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-[11px] font-extrabold shrink-0 mt-0.5">
-          i
-        </div>
+        <div class="w-5 h-5 rounded-full bg-indigo-600/15 dark:bg-indigo-500/20 border border-indigo-400/40 text-indigo-700 dark:text-indigo-300 flex items-center justify-center text-[11px] font-extrabold shrink-0 mt-0.5">i</div>
         <p class="text-[11px] leading-relaxed text-slate-700 dark:text-slate-300">
           බැංකු ණය හෝ තොග ණය <strong class="text-slate-900 dark:text-white">දෛනිකද / මාසිකද</strong> යන්න තෝරා වාරික ගෙවූ විට එම මුදල ස්වයංක්‍රීයව කඩේ දෛනික සහ මාසික වාර්තාවල <strong class="text-slate-900 dark:text-white">වියදම්</strong> සහ <strong class="text-slate-900 dark:text-white">බැංකු වාරික</strong> ලෙස සටහන් වී සමතුලිත වේ.
         </p>
@@ -872,19 +831,13 @@
       <div id="loan-cards-container" class="space-y-3"></div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 5: වාර්තා (Reports + Overall Cumulative Balance Card)          -->
-    <!-- ===================================================================== -->
+    <!-- TAB 5: වාර්තා -->
     <section id="panel-reports" class="tab-panel hidden space-y-3">
-
-      <!-- Overall Cumulative Balance Card ("දැනට පවතින මුළු ශේෂය") -->
       <div class="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white p-3.5 shadow-sm flex items-center justify-between gap-3">
         <div class="min-w-0">
           <span class="block text-[11px] font-bold text-emerald-100">දැනට පවතින මුළු ශේෂය (සමස්ත)</span>
           <p id="rep-overall-balance" class="text-xl sm:text-2xl font-black tracking-tight mt-0.5">Rs. 0.00</p>
-          <p id="rep-overall-breakdown" class="text-[10px] font-semibold text-emerald-100/90 mt-0.5 truncate">
-            මුළු ආදායම්: Rs. 0.00 • මුළු වියදම්/වාරික: Rs. 0.00
-          </p>
+          <p id="rep-overall-breakdown" class="text-[10px] font-semibold text-emerald-100/90 mt-0.5 truncate">මුළු ආදායම්: Rs. 0.00 • මුළු වියදම්: Rs. 0.00</p>
         </div>
         <div class="w-10 h-10 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
           <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -893,25 +846,16 @@
         </div>
       </div>
 
-      <!-- Single Top Calendar Bar Ordered Sequentially: 1. වර්ෂය -> 2. මාසය -> 3. දිනය -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="grid grid-cols-3 gap-2 flex-1 min-w-[260px]">
             <div>
-              <label for="rep-year-picker" class="block text-[10px] font-extrabold text-slate-600 dark:text-slate-300 mb-1">
-                1. වර්ෂය
-              </label>
-              <select id="rep-year-picker"
-                class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-emerald-500 outline-none text-xs font-extrabold">
-              </select>
+              <label for="rep-year-picker" class="block text-[10px] font-extrabold text-slate-600 dark:text-slate-300 mb-1">1. වර්ෂය</label>
+              <select id="rep-year-picker" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-emerald-500 outline-none text-xs font-extrabold"></select>
             </div>
-
             <div>
-              <label for="rep-month-only-picker" class="block text-[10px] font-extrabold text-slate-600 dark:text-slate-300 mb-1">
-                2. මාසය
-              </label>
-              <select id="rep-month-only-picker"
-                class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-emerald-500 outline-none text-xs font-extrabold">
+              <label for="rep-month-only-picker" class="block text-[10px] font-extrabold text-slate-600 dark:text-slate-300 mb-1">2. මාසය</label>
+              <select id="rep-month-only-picker" class="w-full px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-emerald-500 outline-none text-xs font-extrabold">
                 <option value="01">01 - ජනවාරි</option>
                 <option value="02">02 - පෙබරවාරි</option>
                 <option value="03">03 - මාර්තු</option>
@@ -926,52 +870,32 @@
                 <option value="12">12 - දෙසැම්බර්</option>
               </select>
             </div>
-
             <div>
-              <label for="rep-date-picker" class="block text-[10px] font-extrabold text-slate-600 dark:text-slate-300 mb-1">
-                3. දිනය
-              </label>
+              <label for="rep-date-picker" class="block text-[10px] font-extrabold text-slate-600 dark:text-slate-300 mb-1">3. දිනය</label>
               <div class="flex items-center gap-1">
                 <button type="button" id="rep-prev-day-btn" title="පෙර දිනය" aria-label="පෙර දිනය"
-                  class="w-7 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-black flex items-center justify-center shrink-0 transition">
-                  ‹
-                </button>
+                  class="w-7 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-black flex items-center justify-center shrink-0 transition">‹</button>
                 <input id="rep-date-picker" type="date"
                   class="w-full min-w-0 px-2 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-emerald-500 outline-none text-xs font-bold" />
                 <button type="button" id="rep-next-day-btn" title="ඊළඟ දිනය" aria-label="ඊළඟ දිනය"
-                  class="w-7 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-black flex items-center justify-center shrink-0 transition">
-                  ›
-                </button>
+                  class="w-7 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-black flex items-center justify-center shrink-0 transition">›</button>
               </div>
             </div>
           </div>
 
-          <button type="button" id="rep-today-btn"
-            class="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold transition shrink-0">
-            අද දිනය
-          </button>
+          <button type="button" id="rep-today-btn" class="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold transition shrink-0">අද දිනය</button>
         </div>
 
         <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
           <span id="rep-active-period-badge" class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400"></span>
           <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
-            <button type="button" data-past-bill-scope="day"
-              class="past-bill-scope-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold transition">
-              දිනය අනුව
-            </button>
-            <button type="button" data-past-bill-scope="month"
-              class="past-bill-scope-btn px-2.5 py-1 rounded-lg text-slate-700 dark:text-slate-300 text-[10px] font-bold transition">
-              මාසය අනුව
-            </button>
-            <button type="button" data-past-bill-scope="year"
-              class="past-bill-scope-btn px-2.5 py-1 rounded-lg text-slate-700 dark:text-slate-300 text-[10px] font-bold transition">
-              වර්ෂය අනුව
-            </button>
+            <button type="button" data-past-bill-scope="day" class="past-bill-scope-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold transition">දිනය අනුව</button>
+            <button type="button" data-past-bill-scope="month" class="past-bill-scope-btn px-2.5 py-1 rounded-lg text-slate-700 dark:text-slate-300 text-[10px] font-bold transition">මාසය අනුව</button>
+            <button type="button" data-past-bill-scope="year" class="past-bill-scope-btn px-2.5 py-1 rounded-lg text-slate-700 dark:text-slate-300 text-[10px] font-bold transition">වර්ෂය අනුව</button>
           </div>
         </div>
       </div>
 
-      <!-- Summary Totals Driven by Selected Day / Month / Year -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <div class="bg-emerald-50/90 dark:bg-emerald-950/40 rounded-2xl p-2.5 border border-emerald-200/80 dark:border-emerald-800/70">
           <span id="rep-summary-income-label" class="block text-[10px] font-bold text-emerald-800 dark:text-emerald-300">දෛනික ආදායම</span>
@@ -991,7 +915,6 @@
         </div>
       </div>
 
-      <!-- Past Bills List Driven by Top Selector -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
@@ -1003,7 +926,6 @@
         <div id="past-bills-container" class="space-y-2"></div>
       </div>
 
-      <!-- Period Income / Expense / Bank Installment Breakdown Table -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
         <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
           <div>
@@ -1028,46 +950,40 @@
         </div>
       </div>
     </section>
-
   </main>
 
   <!-- Bottom 5-Tab Navigation Bar -->
   <nav style="padding-bottom: var(--safe-bottom);" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
     <div class="max-w-6xl mx-auto grid grid-cols-5 px-1.5 py-2 sm:py-2.5 gap-1">
-      <button type="button" data-tab="billing"
-        class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 font-extrabold transition active:scale-95">
+      <button type="button" data-tab="billing" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 font-extrabold transition active:scale-95">
         <svg class="w-6 h-6 sm:w-7 sm:h-7 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
         </svg>
         <span class="text-[10px] sm:text-[11px] leading-tight">බිල්පත්</span>
       </button>
 
-      <button type="button" data-tab="stock-expenses"
-        class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-slate-500 dark:text-slate-400 font-bold transition active:scale-95">
+      <button type="button" data-tab="stock-expenses" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-slate-500 dark:text-slate-400 font-bold transition active:scale-95">
         <svg class="w-6 h-6 sm:w-7 sm:h-7 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
           <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
         </svg>
         <span class="text-[10px] sm:text-[11px] leading-tight">භාණ්ඩ/වියදම්</span>
       </button>
 
-      <button type="button" data-tab="credit"
-        class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-slate-500 dark:text-slate-400 font-bold transition active:scale-95">
+      <button type="button" data-tab="credit" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-slate-500 dark:text-slate-400 font-bold transition active:scale-95">
         <svg class="w-6 h-6 sm:w-7 sm:h-7 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
         <span class="text-[10px] sm:text-[11px] leading-tight">ණය</span>
       </button>
 
-      <button type="button" data-tab="loan"
-        class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-slate-500 dark:text-slate-400 font-bold transition active:scale-95">
+      <button type="button" data-tab="loan" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-slate-500 dark:text-slate-400 font-bold transition active:scale-95">
         <svg class="w-6 h-6 sm:w-7 sm:h-7 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
         </svg>
         <span class="text-[10px] sm:text-[11px] leading-tight">බැංකු ණය</span>
       </button>
 
-      <button type="button" data-tab="reports"
-        class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-slate-500 dark:text-slate-400 font-bold transition active:scale-95">
+      <button type="button" data-tab="reports" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-2xl text-slate-500 dark:text-slate-400 font-bold transition active:scale-95">
         <svg class="w-6 h-6 sm:w-7 sm:h-7 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
@@ -1097,8 +1013,7 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-[10px] font-bold text-slate-700 dark:text-slate-300 mb-1">ණය වර්ගය</label>
-            <select id="modal-loan-category"
-              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none text-xs font-bold">
+            <select id="modal-loan-category" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none text-xs font-bold">
               <option value="bank">බැංකු ණය</option>
               <option value="wholesale">තොග ණය</option>
             </select>
@@ -1106,8 +1021,7 @@
 
           <div>
             <label class="block text-[10px] font-bold text-slate-700 dark:text-slate-300 mb-1">වාරික ක්‍රමය *</label>
-            <select id="modal-loan-freq"
-              class="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none text-xs font-bold">
+            <select id="modal-loan-freq" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 outline-none text-xs font-bold">
               <option value="daily">දෛනික</option>
               <option value="monthly">මාසික</option>
             </select>
@@ -1115,14 +1029,8 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="freq-pill-daily" data-loan-freq-pill="daily"
-            class="py-2 px-3 rounded-xl border-2 border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold transition">
-            දෛනික
-          </button>
-          <button type="button" id="freq-pill-monthly" data-loan-freq-pill="monthly"
-            class="py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold transition">
-            මාසික
-          </button>
+          <button type="button" id="freq-pill-daily" data-loan-freq-pill="daily" class="py-2 px-3 rounded-xl border-2 border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold transition">දෛනික</button>
+          <button type="button" id="freq-pill-monthly" data-loan-freq-pill="monthly" class="py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold transition">මාසික</button>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
@@ -1152,14 +1060,8 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" id="new-loan-modal-cancel-btn"
-            class="py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold">
-            අවලංගු කරන්න
-          </button>
-          <button type="submit"
-            class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">
-            ණය සුරකින්න
-          </button>
+          <button type="button" id="new-loan-modal-cancel-btn" class="py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold">අවලංගු කරන්න</button>
+          <button type="submit" class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">ණය සුරකින්න</button>
         </div>
       </form>
     </div>
@@ -1178,10 +1080,7 @@
           <p class="text-xs font-extrabold text-slate-900 dark:text-white">පෙනුම</p>
           <p id="settings-theme-label" class="text-[10px] text-slate-500 dark:text-slate-400">ලයිට් මූඩ්</p>
         </div>
-        <button type="button" id="settings-theme-toggle-btn"
-          class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
-          මූඩ් මාරු කරන්න
-        </button>
+        <button type="button" id="settings-theme-toggle-btn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">මූඩ් මාරු කරන්න</button>
       </div>
 
       <form id="settings-shop-form" class="space-y-2 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
@@ -1198,29 +1097,18 @@
           <label class="block text-[10px] font-bold text-slate-600 dark:text-slate-400 mb-0.5">දුරකථන අංකය *</label>
           <input id="settings-shop-phone" type="tel" required class="w-full px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
         </div>
-        <button type="submit" class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">
-          කඩේ විස්තර සුරකින්න
-        </button>
+        <button type="submit" class="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">කඩේ විස්තර සුරකින්න</button>
       </form>
 
-      <!-- Backup & Restore (Clipboard Copy/Paste + File Picker + Share/Download) -->
       <div class="space-y-2.5 bg-emerald-50/60 dark:bg-emerald-950/25 p-3 rounded-2xl border border-emerald-200 dark:border-emerald-800">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-extrabold text-emerald-900 dark:text-emerald-300">දත්ත ආරක්ෂාව (Backup & Restore)</h3>
           <span class="text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 px-2 py-0.5 rounded-full">Copy / File</span>
         </div>
-        <p class="text-[10px] text-slate-600 dark:text-slate-400">
-          Backup Copy කර Notes/WhatsApp වල තබාගන්න හෝ JSON/Text ගොනුවක් ලෙස Share/Download කරන්න.
-        </p>
+        <p class="text-[10px] text-slate-600 dark:text-slate-400">Backup Copy කර Notes/WhatsApp වල තබාගන්න හෝ JSON/Text ගොනුවක් ලෙස Share/Download කරන්න.</p>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="backup-copy-clipboard-btn"
-            class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold">
-            📋 Backup Copy
-          </button>
-          <button type="button" id="backup-download-btn"
-            class="py-2 px-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 text-slate-800 dark:text-slate-200 text-[11px] font-extrabold">
-            ⬇️ Share / Download
-          </button>
+          <button type="button" id="backup-copy-clipboard-btn" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold">📋 Backup Copy</button>
+          <button type="button" id="backup-download-btn" class="py-2 px-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 text-slate-800 dark:text-slate-200 text-[11px] font-extrabold">⬇️ Share / Download</button>
         </div>
 
         <div class="pt-1.5 border-t border-emerald-200/70 dark:border-emerald-800/70 space-y-1.5">
@@ -1228,10 +1116,7 @@
           <textarea id="backup-paste-textarea" rows="2" placeholder='{"exportedAt": ... }'
             class="w-full px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[10px] outline-none"></textarea>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" id="backup-paste-restore-btn"
-              class="py-2 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold">
-              Paste Restore
-            </button>
+            <button type="button" id="backup-paste-restore-btn" class="py-2 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold">Paste Restore</button>
             <label class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-[11px] font-extrabold text-center cursor-pointer">
               📁 File Restore
               <input id="backup-restore-input" type="file" accept=".json,.txt,application/json,text/plain,*/*" class="hidden" />
@@ -1240,7 +1125,6 @@
         </div>
       </div>
 
-      <!-- Android Permissions & Clean Update Guide -->
       <div class="space-y-1.5 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 text-[10px] text-slate-600 dark:text-slate-300">
         <p class="font-extrabold text-slate-800 dark:text-white">Android Update & Permissions උපදෙස්:</p>
         <p>• Update කිරීමට පෙර <strong>Backup Copy</strong> ගෙන Notes/WhatsApp වල සුරකින්න.</p>
@@ -1250,9 +1134,7 @@
 
       <div class="pt-1 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
         <span>මුල් පිවිසුම් තිරය නැවත විවෘත කරන්න:</span>
-        <button type="button" id="reopen-setup-btn" class="font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline">
-          Setup විවෘත කරන්න
-        </button>
+        <button type="button" id="reopen-setup-btn" class="font-extrabold text-indigo-600 dark:text-indigo-400 hover:underline">Setup විවෘත කරන්න</button>
       </div>
     </div>
   </div>
@@ -1295,18 +1177,9 @@
       </div>
 
       <div class="grid grid-cols-3 gap-1.5">
-        <button type="button" id="receipt-copy-btn"
-          class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold">
-          කොපි කරන්න
-        </button>
-        <button type="button" id="receipt-print-btn"
-          class="py-2 px-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold">
-          Print
-        </button>
-        <button type="button" id="receipt-close-btn"
-          class="py-2 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-[11px] font-extrabold">
-          වසන්න
-        </button>
+        <button type="button" id="receipt-copy-btn" class="py-2 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold">කොපි කරන්න</button>
+        <button type="button" id="receipt-print-btn" class="py-2 px-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold">Print</button>
+        <button type="button" id="receipt-close-btn" class="py-2 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-[11px] font-extrabold">වසන්න</button>
       </div>
     </div>
   </div>
@@ -1388,6 +1261,7 @@
       let zxingReader = null;
       let torchEnabled = false;
 
+      // Return YYYY-MM-DD in local time
       function getTodayISO() {
         const d = new Date();
         const yyyy = d.getFullYear();
@@ -1396,6 +1270,180 @@
         return `${yyyy}-${mm}-${dd}`;
       }
 
+      // Build realistic initial Sinhala POS sample data so live preview shows active bills, credits, loans, expenses, and reports immediately
+      function createSampleState(todayIso) {
+        const bill1Id = 'bill-sample-1';
+        const bill2Id = 'bill-sample-2';
+        const credit1Id = 'cr-sample-1';
+        const credit2Id = 'cr-sample-2';
+        const loan1Id = 'loan-sample-1';
+        const loan2Id = 'loan-sample-2';
+        const loanPay1Id = 'lp-sample-1';
+
+        return {
+          version: 8,
+          shop: {
+            name: 'සිසිර සුපිරි වෙළඳ සැල',
+            address: 'නො. 48, ගාලු පාර, කොළඹ 03',
+            phone: '077-4567890'
+          },
+          items: [
+            { id: 'itm-1', name: 'සම්බා සහල් (1kg)', type: 'weight', costPrice: 195, sellingPrice: 225, stock: 42, barcode: '1001' },
+            { id: 'itm-2', name: 'සුදු සීනි (1kg)', type: 'weight', costPrice: 230, sellingPrice: 260, stock: 0.6, barcode: '1002' },
+            { id: 'itm-3', name: 'පොල් තෙල්', type: 'oil', costPrice: 640, sellingPrice: 720, stock: 18, barcode: '1003' },
+            { id: 'itm-4', name: 'සබන් කැටය', type: 'unit', costPrice: 95, sellingPrice: 120, stock: 3, barcode: '1004' },
+            { id: 'itm-5', name: 'තේ කොළ පැකට් (200g)', type: 'unit', costPrice: 310, sellingPrice: 360, stock: 24, barcode: '1005' },
+            { id: 'itm-6', name: 'පරිප්පු (1kg)', type: 'weight', costPrice: 275, sellingPrice: 310, stock: 15, barcode: '1006' }
+          ],
+          bills: [
+            {
+              id: bill1Id,
+              billNo: 'B0001',
+              date: todayIso,
+              time: '09:15',
+              payType: 'cash',
+              customerName: '',
+              stockDeducted: true,
+              items: [
+                { itemId: 'itm-1', isCustom: false, name: 'සම්බා සහල් (1kg)', type: 'weight', unitPrice: 225, qty: 2, measureText: '2kg', lineTotal: 450 },
+                { itemId: 'itm-4', isCustom: false, name: 'සබන් කැටය', type: 'unit', unitPrice: 120, qty: 2, measureText: '2', lineTotal: 240 }
+              ],
+              subtotal: 690,
+              discount: 0,
+              total: 690,
+              cashReceived: 1000,
+              changeDue: 310
+            },
+            {
+              id: bill2Id,
+              billNo: 'CR0002',
+              creditBillId: credit1Id,
+              date: todayIso,
+              time: '10:05',
+              payType: 'credit',
+              customerName: 'නිමල් පෙරේරා',
+              customerPhone: '071-8899221',
+              stockDeducted: true,
+              items: [
+                { itemId: 'itm-3', isCustom: false, name: 'පොල් තෙල්', type: 'oil', unitPrice: 720, qty: 1, measureText: 'බෝතලය', lineTotal: 720 },
+                { itemId: 'itm-5', isCustom: false, name: 'තේ කොළ පැකට් (200g)', type: 'unit', unitPrice: 360, qty: 1, measureText: '1', lineTotal: 360 }
+              ],
+              subtotal: 1080,
+              discount: 30,
+              total: 1050,
+              cashReceived: 500,
+              changeDue: 0
+            }
+          ],
+          creditBills: [
+            {
+              id: credit1Id,
+              billId: bill2Id,
+              billNo: 'CR0002',
+              date: todayIso,
+              time: '10:05',
+              customerName: 'නිමල් පෙරේරා',
+              customerPhone: '071-8899221',
+              items: [
+                { itemId: 'itm-3', isCustom: false, name: 'පොල් තෙල්', type: 'oil', unitPrice: 720, qty: 1, measureText: 'බෝතලය', lineTotal: 720 },
+                { itemId: 'itm-5', isCustom: false, name: 'තේ කොළ පැකට් (200g)', type: 'unit', unitPrice: 360, qty: 1, measureText: '1', lineTotal: 360 }
+              ],
+              totalAmount: 1050,
+              paidAmount: 500,
+              payments: [{ id: 'crp-s1', date: todayIso, amount: 500 }]
+            },
+            {
+              id: credit2Id,
+              billId: null,
+              billNo: 'CR0003',
+              date: todayIso,
+              time: '08:40',
+              customerName: 'කුමාරි සිල්වා',
+              customerPhone: '076-3344556',
+              items: [
+                { itemId: 'itm-6', isCustom: false, name: 'පරිප්පු (1kg)', type: 'weight', unitPrice: 310, qty: 2, measureText: '2kg', lineTotal: 620 }
+              ],
+              totalAmount: 620,
+              paidAmount: 0,
+              payments: []
+            }
+          ],
+          expenses: [
+            {
+              id: 'exp-s1',
+              category: 'ප්‍රවාහන වියදම්',
+              amount: 450,
+              date: todayIso,
+              note: 'තොග භාණ්ඩ ප්‍රවාහනය'
+            },
+            {
+              id: 'exp-loan-s1',
+              loanId: loan1Id,
+              loanPaymentId: loanPay1Id,
+              category: 'බැංකු වාරික',
+              amount: 1500,
+              date: todayIso,
+              note: 'BOC ව්‍යාපාර ණය (දෛනික)'
+            }
+          ],
+          incomes: [
+            {
+              id: 'inc-s1',
+              billId: bill1Id,
+              billNo: 'B0001',
+              date: todayIso,
+              source: 'බිල්පත් විකුණුම්',
+              note: 'B0001 මුදල් බිල',
+              amount: 690
+            },
+            {
+              id: 'inc-s2',
+              billId: bill2Id,
+              billNo: 'CR0002',
+              creditBillId: credit1Id,
+              date: todayIso,
+              source: 'ණය මූලික ගෙවීම්',
+              note: 'CR0002 (නිමල් පෙරේරා)',
+              amount: 500
+            }
+          ],
+          categories: [...DEFAULT_CATEGORIES],
+          loans: [
+            {
+              id: loan1Id,
+              name: 'BOC ව්‍යාපාර ණය',
+              category: 'bank',
+              frequency: 'daily',
+              borrowedAmount: 100000,
+              totalAmount: 120000,
+              installmentAmount: 1500,
+              paidAmount: 1500,
+              payments: [
+                {
+                  id: loanPay1Id,
+                  date: todayIso,
+                  amount: 1500,
+                  frequency: 'daily',
+                  note: `BOC ව්‍යාපාර ණය වාරිකය (${todayIso})`
+                }
+              ]
+            },
+            {
+              id: loan2Id,
+              name: 'සණස තොග ණය',
+              category: 'wholesale',
+              frequency: 'monthly',
+              borrowedAmount: 75000,
+              totalAmount: 85000,
+              installmentAmount: 8500,
+              paidAmount: 17000,
+              payments: []
+            }
+          ]
+        };
+      }
+
+      // Synchronize year, month, and date selectors across Reports and Expenses tabs
       function syncAllCalendarsToDate(isoDate) {
         const target = isoDate || getTodayISO();
         const [y, m] = target.split('-');
@@ -1424,6 +1472,7 @@
         }
       }
 
+      // Detect calendar day rollover and optionally show the new-day cart animation
       function checkAndHandleDayRollover(showGlide = false) {
         const today = getTodayISO();
         let lastSavedDay = null;
@@ -1556,6 +1605,7 @@
         }, 2500);
       }
 
+      // Two-step confirmation modal for destructive delete actions
       function requestTwoStepDelete(message, onConfirmedDelete) {
         pendingConfirm = { step: 1, message, onConfirmedDelete };
         syncConfirmModalUI();
@@ -1596,6 +1646,7 @@
         document.getElementById('confirm-modal').classList.add('hidden');
       }
 
+      // Copy text using Clipboard API with execCommand fallback inside restricted frames
       async function copyTextToClipboard(text, successMsg = 'බිල්පත කොපි කරන ලදී!') {
         if (!text) return;
         try {
@@ -1695,8 +1746,8 @@
 
         const waPhone = normalizeWhatsAppPhone(group.customerPhone);
         const url = waPhone
-          ? `[https://wa.me/$](https://wa.me/$){waPhone}?text=${encodeURIComponent(lines.join('\n'))}`
-          : `[https://wa.me/?text=$](https://wa.me/?text=$){encodeURIComponent(lines.join('\n'))}`;
+          ? `https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join('\n'))}`
+          : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
         window.open(url, '_blank', 'noopener,noreferrer');
       }
 
@@ -1799,6 +1850,17 @@
 
       function loadDatabase() {
         try {
+          const rawDb = localStorage.getItem(DB_STORAGE_KEY);
+          if (!rawDb) {
+            state = createSampleState(getTodayISO());
+            if (state.shop && state.shop.name) {
+              persistSetupMarkers(state.shop);
+            }
+            saveDatabase();
+            return;
+          }
+
+          const parsed = JSON.parse(rawDb);
           let savedShop = null;
           try {
             const rawShop = localStorage.getItem(SHOP_DATA_KEY);
@@ -1809,17 +1871,6 @@
             }
           } catch (_) {}
 
-          const rawDb = localStorage.getItem(DB_STORAGE_KEY);
-          if (!rawDb) {
-            state.items = [];
-            if (savedShop && savedShop.name) {
-              state.shop = savedShop;
-            }
-            saveDatabase();
-            return;
-          }
-
-          const parsed = JSON.parse(rawDb);
           state = {
             version: 8,
             shop: (parsed.shop && parsed.shop.name) ? parsed.shop : (savedShop || { name: '', address: '', phone: '' }),
@@ -1834,7 +1885,7 @@
             loans: Array.isArray(parsed.loans) ? parsed.loans : []
           };
         } catch (_) {
-          state.items = [];
+          state = createSampleState(getTodayISO());
         }
       }
 
@@ -1951,9 +2002,6 @@
         renderAll();
       }
 
-      /* =====================================================================
-       * Billing Logic (With Past Date & Stock Deduction Toggle)
-       * ===================================================================== */
       function addItemToActiveBill(itemId) {
         const item = state.items.find(i => i.id === itemId);
         if (!item) return;
@@ -2228,14 +2276,10 @@
 
               <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
                 <button type="button" data-action="dec" data-uid="${line.uid}" aria-label="අඩු කරන්න"
-                  class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-extrabold text-base flex items-center justify-center active:scale-95 transition">
-                  −
-                </button>
+                  class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-extrabold text-base flex items-center justify-center active:scale-95 transition">−</button>
                 <span class="min-w-[3.4rem] text-center text-sm font-black text-slate-900 dark:text-white">${escapeHtml(qLabel)}</span>
                 <button type="button" data-action="inc" data-uid="${line.uid}" aria-label="වැඩි කරන්න"
-                  class="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base flex items-center justify-center active:scale-95 transition">
-                  +
-                </button>
+                  class="w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base flex items-center justify-center active:scale-95 transition">+</button>
               </div>
             </div>
           `;
@@ -2475,9 +2519,6 @@
         showToast(`${selectedBillDate} දිනට බිල ${billNo} සම්පූර්ණ විය!`, 'success');
       }
 
-      /* =====================================================================
-       * Cascade Deletion Helpers
-       * ===================================================================== */
       function deletePastBillAndRecalculate(billId) {
         const bill = state.bills.find(b => b.id === billId);
         if (!bill) return;
@@ -2609,9 +2650,6 @@
         document.getElementById('receipt-modal').classList.remove('hidden');
       }
 
-      /* =====================================================================
-       * Stock, Low Stock Alerts & Expenses
-       * ===================================================================== */
       function isItemLowStock(item) {
         const s = Number(item.stock) || 0;
         if (item.type === 'weight' || item.type === 'oil') {
@@ -2754,13 +2792,9 @@
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button type="button" data-edit-item="${item.id}" title="සංස්කරණය"
-                    class="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 active:scale-95 transition">
-                    ${EDIT_ICON}
-                  </button>
+                    class="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 active:scale-95 transition">${EDIT_ICON}</button>
                   <button type="button" data-delete-item="${item.id}" title="මකන්න"
-                    class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 active:scale-95 transition">
-                    ${TRASH_ICON}
-                  </button>
+                    class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 active:scale-95 transition">${TRASH_ICON}</button>
                 </div>
               </div>
             `;
@@ -2828,14 +2862,8 @@
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                   <span class="text-xs font-extrabold text-rose-600 dark:text-rose-400 mr-0.5">${formatLKR(exp.amount)}</span>
-                  <button type="button" data-edit-exp="${exp.id}" title="සංස්කරණය"
-                    class="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
-                    ${EDIT_ICON}
-                  </button>
-                  <button type="button" data-delete-exp="${exp.id}" title="මකන්න"
-                    class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
-                    ${TRASH_ICON}
-                  </button>
+                  <button type="button" data-edit-exp="${exp.id}" title="සංස්කරණය" class="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">${EDIT_ICON}</button>
+                  <button type="button" data-delete-exp="${exp.id}" title="මකන්න" class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">${TRASH_ICON}</button>
                 </div>
               </div>
             `).join('');
@@ -2976,9 +3004,6 @@
         renderExpenseCategorySelect(state.categories[0] || '');
       }
 
-      /* =====================================================================
-       * Mobile / Android Rear Camera Barcode Scanner
-       * ===================================================================== */
       function handleDetectedBarcode(code, target) {
         const cleanCode = String(code || '').trim();
         if (!cleanCode) return;
@@ -3134,9 +3159,6 @@
         activeCameraTarget = null;
       }
 
-      /* =====================================================================
-       * Customer Credit Ledger
-       * ===================================================================== */
       function normalizeCustomerKey(name, phone) {
         const cleanName = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
         const cleanPhone = String(phone || '').replace(/\D+/g, '');
@@ -3273,9 +3295,7 @@
                   <div class="flex items-center gap-1.5 shrink-0">
                     <span class="text-xs font-extrabold text-slate-900 dark:text-white">${formatLKR(b.totalAmount)}</span>
                     <button type="button" data-delete-credit="${b.id}" title="මෙම බිල මකන්න"
-                      class="p-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 transition">
-                      ${TRASH_ICON}
-                    </button>
+                      class="p-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 transition">${TRASH_ICON}</button>
                   </div>
                 </div>
 
@@ -3314,14 +3334,8 @@
                 </div>
 
                 <div class="flex items-center gap-1 shrink-0">
-                  <button type="button" data-whatsapp-group="${safeKey}"
-                    class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[10px] font-extrabold transition">
-                    වට්සැප්
-                  </button>
-                  <button type="button" data-copy-group="${safeKey}" title="කොපි කරන්න"
-                    class="p-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 transition">
-                    ${COPY_ICON}
-                  </button>
+                  <button type="button" data-whatsapp-group="${safeKey}" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[10px] font-extrabold transition">වට්සැප්</button>
+                  <button type="button" data-copy-group="${safeKey}" title="කොපි කරන්න" class="p-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 transition">${COPY_ICON}</button>
                 </div>
               </div>
 
@@ -3340,19 +3354,13 @@
                 </div>
               </div>
 
-              <div class="space-y-1.5">
-                ${individualBillsHtml}
-              </div>
+              <div class="space-y-1.5">${individualBillsHtml}</div>
 
               ${!settled ? `
                 <div class="flex items-center gap-1.5 pt-0.5">
-                  <input id="cr-pay-input-${safeKey}" type="number" step="0.01" min="0.01" max="${group.remainingAmount}"
-                    placeholder="ණය ගෙවීම (Rs.)..."
+                  <input id="cr-pay-input-${safeKey}" type="number" step="0.01" min="0.01" max="${group.remainingAmount}" placeholder="ණය ගෙවීම (Rs.)..."
                     class="flex-1 px-2.5 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold outline-none" />
-                  <button type="button" data-repay-group="${safeKey}"
-                    class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[11px] font-extrabold shrink-0 transition">
-                    ගෙවීමක් එකතු කරන්න
-                  </button>
+                  <button type="button" data-repay-group="${safeKey}" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-[11px] font-extrabold shrink-0 transition">ගෙවීමක් එකතු කරන්න</button>
                 </div>
               ` : ''}
             </div>
@@ -3360,9 +3368,6 @@
         }).join('');
       }
 
-      /* =====================================================================
-       * Bank & Wholesale Loans (With Explicit Confirmation Step)
-       * ===================================================================== */
       function syncLoanFrequencyPills(freq) {
         const isDaily = freq === 'daily';
         const dailyPill = document.getElementById('freq-pill-daily');
@@ -3498,12 +3503,8 @@
             <div class="rounded-3xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-xs space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-500/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold">
-                    ${catBadge}
-                  </span>
-                  <span class="px-2.5 py-0.5 rounded-full ${isDaily ? 'bg-amber-50 dark:bg-amber-950/80 border-amber-200 dark:border-amber-500/40 text-amber-800 dark:text-amber-300' : 'bg-sky-50 dark:bg-sky-950/80 border-sky-200 dark:border-sky-500/40 text-sky-800 dark:text-sky-300'} border text-[10px] font-extrabold">
-                    ${freqBadge}
-                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-500/40 text-indigo-700 dark:text-indigo-300 text-[10px] font-extrabold">${catBadge}</span>
+                  <span class="px-2.5 py-0.5 rounded-full ${isDaily ? 'bg-amber-50 dark:bg-amber-950/80 border-amber-200 dark:border-amber-500/40 text-amber-800 dark:text-amber-300' : 'bg-sky-50 dark:bg-sky-950/80 border-sky-200 dark:border-sky-500/40 text-sky-800 dark:text-sky-300'} border text-[10px] font-extrabold">${freqBadge}</span>
                 </div>
                 <div class="text-right shrink-0">
                   <span class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">ඉතිරි ණය</span>
@@ -3540,8 +3541,7 @@
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
                   <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-2xl px-3 py-2 shrink-0">
                     <label for="loan-pay-date-${ln.id}" class="text-[11px] font-bold text-slate-700 dark:text-slate-300 shrink-0">ගෙවූ දිනය:</label>
-                    <input id="loan-pay-date-${ln.id}" type="date" value="${today}"
-                      class="bg-transparent text-slate-900 dark:text-white text-xs font-bold outline-none" />
+                    <input id="loan-pay-date-${ln.id}" type="date" value="${today}" class="bg-transparent text-slate-900 dark:text-white text-xs font-bold outline-none" />
                   </div>
 
                   <div class="flex items-center gap-2 flex-1">
@@ -3552,20 +3552,14 @@
                     </button>
 
                     <button type="button" data-delete-loan="${ln.id}" title="ණය මකන්න"
-                      class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950 border border-slate-300 dark:border-slate-700 hover:border-rose-400 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 transition active:scale-95">
-                      ${TRASH_ICON}
-                    </button>
+                      class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950 border border-slate-300 dark:border-slate-700 hover:border-rose-400 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 transition active:scale-95">${TRASH_ICON}</button>
                   </div>
                 </div>
               ` : `
                 <div class="flex items-center gap-2 pt-1">
-                  <div class="flex-1 py-2.5 px-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold text-center">
-                    සම්පූර්ණයෙන් ගෙවා නිම කර ඇත ✓
-                  </div>
+                  <div class="flex-1 py-2.5 px-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold text-center">සම්පූර්ණයෙන් ගෙවා නිම කර ඇත ✓</div>
                   <button type="button" data-delete-loan="${ln.id}" title="ණය මකන්න"
-                    class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950 border border-slate-300 dark:border-slate-700 hover:border-rose-400 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 transition active:scale-95">
-                    ${TRASH_ICON}
-                  </button>
+                    class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950 border border-slate-300 dark:border-slate-700 hover:border-rose-400 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 transition active:scale-95">${TRASH_ICON}</button>
                 </div>
               `}
 
@@ -3575,9 +3569,6 @@
         }).join('');
       }
 
-      /* =====================================================================
-       * Reports & Past Bills (Unified Top Calendar + Cumulative Overall Balance)
-       * ===================================================================== */
       function shiftIsoDate(isoStr, deltaDays) {
         const base = isoStr ? new Date(`${isoStr}T12:00:00`) : new Date(`${getTodayISO()}T12:00:00`);
         if (isNaN(base.getTime())) return getTodayISO();
@@ -3650,373 +3641,226 @@
       }
 
       function renderReportsTab() {
+        const picker = document.getElementById('rep-date-picker');
         const yearPicker = document.getElementById('rep-year-picker');
         const monthOnlyPicker = document.getElementById('rep-month-only-picker');
-        const datePicker = document.getElementById('rep-date-picker');
         const today = getTodayISO();
+        if (!picker.value) picker.value = today;
 
-        if (!datePicker.value) datePicker.value = today;
+        const parts = picker.value.split('-');
+        const currentY = yearPicker && yearPicker.value ? yearPicker.value : (parts[0] || today.slice(0, 4));
+        populateYearSelectElement('rep-year-picker', currentY);
 
-        const parts = datePicker.value.split('-');
-        const initialYear = yearPicker.value || parts[0] || today.slice(0, 4);
-        populateYearSelectElement('rep-year-picker', initialYear);
+        const selY = yearPicker ? yearPicker.value : currentY;
+        const selM = monthOnlyPicker && monthOnlyPicker.value ? monthOnlyPicker.value : (parts[1] || today.slice(5, 7));
+        const selD = parts[2] || today.slice(8, 10);
 
-        const selectedYear = yearPicker.value;
-        const selectedMonthPart = monthOnlyPicker.value || parts[1] || today.slice(5, 7);
-        const selectedDayPart = parts[2] || today.slice(8, 10);
+        const normalizedIso = clampDayToYearMonth(selY, selM, selD);
+        if (picker.value !== normalizedIso) picker.value = normalizedIso;
+        if (monthOnlyPicker && monthOnlyPicker.value !== selM) monthOnlyPicker.value = selM;
 
-        const normalizedIso = clampDayToYearMonth(selectedYear, selectedMonthPart, selectedDayPart);
-        if (datePicker.value !== normalizedIso) datePicker.value = normalizedIso;
-        if (monthOnlyPicker.value !== selectedMonthPart) monthOnlyPicker.value = selectedMonthPart;
+        const selDate = normalizedIso;
+        const selMonth = `${selY}-${selM}`;
 
-        const selectedMonthIso = `${selectedYear}-${selectedMonthPart}`;
-        const selectedDateIso = normalizedIso;
-        syncPastBillScopeButtons();
-
-        const allLoanPays = getAllLoanPayments();
-
-        // Overall Cumulative Balance: All incomes minus all expenses (including bank installments)
-        const allTimeInc = state.incomes.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-        const allTimeExpTotal = state.expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
-        const overallCurrentBalance = Number((allTimeInc - allTimeExpTotal).toFixed(2));
+        const allIncomeTotal = state.incomes.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+        const allExpenseTotal = state.expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+        const overallBalance = Number((allIncomeTotal - allExpenseTotal).toFixed(2));
 
         const overallBalEl = document.getElementById('rep-overall-balance');
-        const overallBreakEl = document.getElementById('rep-overall-breakdown');
+        const overallBreakdownEl = document.getElementById('rep-overall-breakdown');
         if (overallBalEl) {
-          overallBalEl.textContent = overallCurrentBalance < 0
-            ? `-${formatLKR(Math.abs(overallCurrentBalance))}`
-            : formatLKR(overallCurrentBalance);
+          overallBalEl.textContent = (overallBalance < 0 ? '-' : '') + formatLKR(Math.abs(overallBalance));
         }
-        if (overallBreakEl) {
-          overallBreakEl.textContent = `මුළු ආදායම්: ${formatLKR(allTimeInc)} • මුළු වියදම්: ${formatLKR(allTimeExpTotal)}`;
+        if (overallBreakdownEl) {
+          overallBreakdownEl.textContent = `මුළු ආදායම්: ${formatLKR(allIncomeTotal)} • මුළු වියදම්: ${formatLKR(allExpenseTotal)}`;
         }
 
-        const scopePrefix = pastBillsScopeMode === 'year'
-          ? selectedYear
+        syncPastBillScopeButtons();
+
+        const periodPrefix = pastBillsScopeMode === 'year'
+          ? selY
           : pastBillsScopeMode === 'month'
-          ? selectedMonthIso
-          : selectedDateIso;
+          ? selMonth
+          : selDate;
 
-        const matchesScope = d => String(d || '').startsWith(scopePrefix);
-
-        const scopeInc = state.incomes.filter(i => matchesScope(i.date)).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-        const scopeLoan = allLoanPays.filter(p => matchesScope(p.date)).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-        const scopeExpAll = state.expenses.filter(e => matchesScope(e.date)).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-        const scopeNet = Number((scopeInc - scopeExpAll).toFixed(2));
-
-        const periodBadge = document.getElementById('rep-active-period-badge');
-        if (periodBadge) {
-          periodBadge.textContent = pastBillsScopeMode === 'year'
-            ? `තේරූ වර්ෂය: ${selectedYear}`
-            : pastBillsScopeMode === 'month'
-            ? `තේරූ මාසය: ${selectedMonthIso}`
-            : `තේරූ දිනය: ${selectedDateIso}`;
-        }
-
-        const periodWord = pastBillsScopeMode === 'year'
-          ? `වාර්ෂික (${selectedYear})`
+        const scopeLabelSinhala = pastBillsScopeMode === 'year'
+          ? `වර්ෂය: ${selY}`
           : pastBillsScopeMode === 'month'
-          ? `මාසික (${selectedMonthIso})`
-          : 'දෛනික';
+          ? `මාසය: ${selMonth}`
+          : (selDate === today ? `අද දිනය (${selDate})` : `දිනය: ${selDate}`);
 
-        document.getElementById('rep-summary-income-label').textContent = `${periodWord} ආදායම`;
-        document.getElementById('rep-summary-expense-label').textContent = `${periodWord} වියදම්`;
-        document.getElementById('rep-summary-loan-label').textContent = `${periodWord} බැංකු වාරික`;
-        document.getElementById('rep-summary-net-label').textContent = `${periodWord} ශේෂය`;
+        const activeBadge = document.getElementById('rep-active-period-badge');
+        if (activeBadge) activeBadge.textContent = `තේරූ කාලසීමාව: ${scopeLabelSinhala}`;
 
-        document.getElementById('rep-day-income').textContent = formatLKR(scopeInc);
-        document.getElementById('rep-day-expense').textContent = formatLKR(scopeExpAll);
-        document.getElementById('rep-day-loan').textContent = formatLKR(scopeLoan);
-        const dayNetEl = document.getElementById('rep-day-net');
-        dayNetEl.textContent = formatLKR(scopeNet);
-        dayNetEl.className = `text-xs sm:text-sm font-extrabold mt-0.5 ${scopeNet >= 0 ? 'text-slate-900 dark:text-white' : 'text-rose-600 dark:text-rose-400'}`;
+        const summaryIncome = state.incomes
+          .filter(x => String(x.date || '').startsWith(periodPrefix))
+          .reduce((s, x) => s + (Number(x.amount) || 0), 0);
 
-        const billsForScope = state.bills
-          .filter(b => matchesScope(b.date))
-          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        const summaryExpense = state.expenses
+          .filter(x => String(x.date || '').startsWith(periodPrefix))
+          .reduce((s, x) => s + (Number(x.amount) || 0), 0);
 
-        const headingEl = document.getElementById('rep-bills-heading');
-        const countBadgeEl = document.getElementById('rep-bills-count-badge');
-        if (headingEl) {
-          if (pastBillsScopeMode === 'year') {
-            headingEl.textContent = `${selectedYear} වර්ෂයේ බිල්පත්`;
-          } else if (pastBillsScopeMode === 'month') {
-            headingEl.textContent = `${selectedMonthIso} මාසයේ බිල්පත්`;
-          } else {
-            headingEl.textContent = selectedDateIso === today
-              ? `අද දින බිල්පත් (${selectedDateIso})`
-              : `බිල්පත් (${selectedDateIso})`;
-          }
-        }
-        if (countBadgeEl) {
-          countBadgeEl.textContent = `බිල් ${billsForScope.length}`;
-        }
+        const summaryLoan = state.expenses
+          .filter(x => String(x.date || '').startsWith(periodPrefix) && (x.category === 'බැංකු වාරික' || Boolean(x.loanId)))
+          .reduce((s, x) => s + (Number(x.amount) || 0), 0);
 
-        const pastContainer = document.getElementById('past-bills-container');
+        const summaryNet = Number((summaryIncome - summaryExpense).toFixed(2));
 
-        if (billsForScope.length === 0) {
-          pastContainer.innerHTML = `<p class="py-5 text-center text-xs text-slate-400">තේරූ කාලසීමාව සඳහා බිල්පත් සටහන් නොමැත.</p>`;
+        const unitPrefix = pastBillsScopeMode === 'year' ? 'වාර්ෂික' : pastBillsScopeMode === 'month' ? 'මාසික' : 'දෛනික';
+        document.getElementById('rep-summary-income-label').textContent = `${unitPrefix} ආදායම`;
+        document.getElementById('rep-summary-expense-label').textContent = `${unitPrefix} වියදම්`;
+        document.getElementById('rep-summary-loan-label').textContent = `${unitPrefix} බැංකු වාරික`;
+        document.getElementById('rep-summary-net-label').textContent = `${unitPrefix} ශේෂය`;
+
+        document.getElementById('rep-day-income').textContent = formatLKR(summaryIncome);
+        document.getElementById('rep-day-expense').textContent = formatLKR(summaryExpense);
+        document.getElementById('rep-day-loan').textContent = formatLKR(summaryLoan);
+        document.getElementById('rep-day-net').textContent = (summaryNet < 0 ? '-' : '') + formatLKR(Math.abs(summaryNet));
+
+        const billsHeading = document.getElementById('rep-bills-heading');
+        const billsBadge = document.getElementById('rep-bills-count-badge');
+        const billsContainer = document.getElementById('past-bills-container');
+
+        const matchingBills = state.bills.filter(b => String(b.date || '').startsWith(periodPrefix));
+
+        billsHeading.textContent = pastBillsScopeMode === 'year'
+          ? `${selY} වර්ෂයේ බිල්පත්`
+          : pastBillsScopeMode === 'month'
+          ? `${selMonth} මාසයේ බිල්පත්`
+          : (selDate === today ? 'අද දින බිල්පත්' : `${selDate} දින බිල්පත්`);
+        billsBadge.textContent = `බිල් ${matchingBills.length}`;
+
+        if (matchingBills.length === 0) {
+          billsContainer.innerHTML = `<p class="py-4 text-center text-xs text-slate-400">තේරූ කාලසීමාව සඳහා බිල්පත් නොමැත.</p>`;
         } else {
-          pastContainer.innerHTML = billsForScope.map(b => {
+          billsContainer.innerHTML = matchingBills.map(b => {
             const isExpanded = expandedPastBillId === b.id;
-            const badge = b.payType === 'credit'
-              ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-bold">ණයට (${escapeHtml(b.customerName || '')})</span>`
-              : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">මුදල්</span>`;
-
-            const cashRec = Number(b.cashReceived != null ? b.cashReceived : b.total);
-            const chg = Number(b.changeDue != null ? b.changeDue : Math.max(0, cashRec - b.total));
-
-            const detailsHtml = isExpanded ? `
-              <div class="mt-2.5 pt-2.5 border-t border-dashed border-slate-200 dark:border-slate-700 space-y-2 text-xs">
-                <div class="divide-y divide-slate-100 dark:divide-slate-800">
-                  ${(b.items || []).map(item => `
-                    <div class="py-1 flex items-center justify-between gap-2">
-                      <div class="min-w-0">
-                        <p class="font-bold text-slate-900 dark:text-white truncate">${escapeHtml(item.name)}</p>
-                        <p class="text-[10px] text-slate-500">ප්‍රමාණය: ${escapeHtml(item.measureText || formatMeasureLabel(item))} × ${formatLKR(item.unitPrice)}</p>
-                      </div>
-                      <span class="font-extrabold shrink-0">${formatLKR(item.lineTotal)}</span>
-                    </div>
-                  `).join('')}
-                </div>
-
-                <div class="bg-white dark:bg-slate-900 rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-700/80 space-y-1 text-[11px]">
-                  <div class="flex justify-between text-slate-600 dark:text-slate-300">
-                    <span>උප එකතුව</span>
-                    <span>${formatLKR(b.subtotal != null ? b.subtotal : b.total)}</span>
-                  </div>
-                  <div class="flex justify-between text-slate-600 dark:text-slate-300">
-                    <span>වට්ටම</span>
-                    <span>${formatLKR(b.discount || 0)}</span>
-                  </div>
-                  <div class="flex justify-between font-extrabold text-slate-900 dark:text-white">
-                    <span>මුළු මුදල</span>
-                    <span>${formatLKR(b.total)}</span>
-                  </div>
-                  <div class="flex justify-between text-slate-600 dark:text-slate-300">
-                    <span>දුන් මුදල</span>
-                    <span>${formatLKR(cashRec)}</span>
-                  </div>
-                  ${b.payType === 'credit'
-                    ? `<div class="flex justify-between font-extrabold text-amber-600 dark:text-amber-400">
-                        <span>ඉතිරි ණය</span>
-                        <span>${formatLKR(Math.max(0, Number(b.total) - cashRec))}</span>
-                      </div>`
-                    : `<div class="flex justify-between font-extrabold text-emerald-600 dark:text-emerald-400">
-                        <span>ඉතුරු මුදල</span>
-                        <span>${formatLKR(chg)}</span>
-                      </div>`
-                  }
-                </div>
-
-                <div class="flex items-center justify-end gap-1.5 pt-0.5">
-                  <button type="button" data-copy-past-bill="${b.id}"
-                    class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold flex items-center gap-1 transition">
-                    ${COPY_ICON}
-                    <span>කොපි කරන්න</span>
-                  </button>
-                  <button type="button" data-delete-past-bill="${b.id}"
-                    class="px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-[10px] font-extrabold flex items-center gap-1 transition">
-                    ${TRASH_ICON}
-                    <span>බිල මකන්න</span>
-                  </button>
-                </div>
-              </div>
-            ` : '';
+            const payBadge = b.payType === 'credit'
+              ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-extrabold">ණයට${b.customerName ? ` • ${escapeHtml(b.customerName)}` : ''}</span>`
+              : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-extrabold">මුදල්</span>`;
 
             return `
-              <div class="rounded-2xl border ${isExpanded ? 'border-emerald-400 dark:border-emerald-600 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50'} p-3 transition">
-                <div class="flex items-center justify-between gap-2">
-                  <button type="button" data-toggle-past-bill="${b.id}" class="flex-1 text-left min-w-0">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class="text-xs font-extrabold text-slate-900 dark:text-white">${escapeHtml(b.billNo)}</span>
-                      ${badge}
-                      <span class="text-[10px] text-slate-500">${escapeHtml(b.date)} ${escapeHtml(b.time || '')}</span>
+              <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 overflow-hidden">
+                <div class="p-2.5 flex items-center justify-between gap-2">
+                  <button type="button" data-toggle-past-bill="${b.id}" class="min-w-0 flex-1 text-left flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-xs font-extrabold text-slate-900 dark:text-white">${escapeHtml(b.billNo)}</span>
+                        ${payBadge}
+                        <span class="text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(b.date)} ${escapeHtml(b.time || '')}</span>
+                      </div>
+                      <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                        ${(b.items || []).map(l => `${escapeHtml(l.name)} (${escapeHtml(l.measureText)})`).join(', ')}
+                      </p>
                     </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
-                      ${(b.items || []).map(x => `${x.name} (${x.measureText || formatMeasureLabel(x)})`).join(', ')}
-                    </p>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${formatLKR(b.total)}</span>
+                      <span class="text-[10px] text-slate-400">${isExpanded ? '▲' : '▼'}</span>
+                    </div>
                   </button>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" data-toggle-past-bill="${b.id}" class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 px-1">
-                      ${formatLKR(b.total)}
-                    </button>
-                    <button type="button" data-copy-past-bill="${b.id}" title="කොපි කරන්න"
-                      class="p-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 transition">
-                      ${COPY_ICON}
-                    </button>
-                    <button type="button" data-delete-past-bill="${b.id}" title="මකන්න"
-                      class="p-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 transition">
-                      ${TRASH_ICON}
-                    </button>
-                  </div>
+
+                  <button type="button" data-delete-past-bill="${b.id}" title="බිල්පත මකන්න"
+                    class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900 text-rose-600 dark:text-rose-400 shrink-0 transition">${TRASH_ICON}</button>
                 </div>
-                ${detailsHtml}
+
+                ${isExpanded ? `
+                  <div class="px-3 pb-3 pt-2 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 space-y-2 text-xs">
+                    <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                      ${(b.items || []).map(l => `
+                        <div class="py-1 flex items-center justify-between gap-2">
+                          <span class="font-semibold">${escapeHtml(l.name)} (${escapeHtml(l.measureText)} × ${formatLKR(l.unitPrice)})</span>
+                          <span class="font-extrabold">${formatLKR(l.lineTotal)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <div class="pt-1.5 border-t border-dashed border-slate-200 dark:border-slate-700 space-y-1 text-[11px]">
+                      <div class="flex justify-between"><span>වට්ටම</span><span>${formatLKR(b.discount || 0)}</span></div>
+                      <div class="flex justify-between font-extrabold"><span>මුළු මුදල</span><span>${formatLKR(b.total)}</span></div>
+                      <div class="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold"><span>දුන් මුදල</span><span>${formatLKR(b.cashReceived != null ? b.cashReceived : b.total)}</span></div>
+                    </div>
+                    <div class="flex items-center gap-1.5 pt-1">
+                      <button type="button" data-copy-past-bill="${b.id}" class="flex-1 py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold">බිල කොපි කරන්න</button>
+                      <button type="button" data-reopen-past-bill="${b.id}" class="py-1.5 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold">Print / Receipt</button>
+                    </div>
+                  </div>
+                ` : ''}
               </div>
             `;
           }).join('');
         }
 
-        const ledgerTitle = document.getElementById('rep-ledger-title');
+        const ledgerBody = document.getElementById('mon-daily-ledger-body');
         const ledgerTag = document.getElementById('rep-ledger-period-tag');
-        const tbody = document.getElementById('mon-daily-ledger-body');
+        if (ledgerTag) ledgerTag.textContent = scopeLabelSinhala;
 
-        if (pastBillsScopeMode === 'year') {
-          if (ledgerTitle) ledgerTitle.textContent = `${selectedYear} වර්ෂයේ මාසික ආදායම් / වියදම් වගුව`;
-          if (ledgerTag) ledgerTag.textContent = `වර්ෂය: ${selectedYear}`;
+        const dateSet = new Set();
+        const addIfInScope = d => {
+          if (d && String(d).startsWith(periodPrefix)) dateSet.add(String(d).slice(0, 10));
+        };
+        state.incomes.forEach(x => addIfInScope(x.date));
+        state.expenses.forEach(x => addIfInScope(x.date));
+        if (pastBillsScopeMode === 'day') dateSet.add(selDate);
 
-          let rowsHtml = '';
-          let yIncTotal = 0;
-          let yExpTotal = 0;
-          let yLoanTotal = 0;
+        const sortedDates = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
 
-          for (let m = 1; m <= 12; m++) {
-            const mm = String(m).padStart(2, '0');
-            const ym = `${selectedYear}-${mm}`;
-            const mInc = state.incomes.filter(i => String(i.date || '').startsWith(ym)).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-            const mExp = state.expenses.filter(e => String(e.date || '').startsWith(ym)).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-            const mLoan = allLoanPays.filter(p => String(p.date || '').startsWith(ym)).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-
-            yIncTotal += mInc;
-            yExpTotal += mExp;
-            yLoanTotal += mLoan;
-
-            const isSelMonth = ym === selectedMonthIso;
-            rowsHtml += `
-              <tr class="${isSelMonth ? 'bg-emerald-50/70 dark:bg-emerald-950/30 font-bold' : ''}">
-                <td class="py-2 px-2.5 font-bold">${ym}</td>
-                <td class="py-2 px-2.5 text-right text-emerald-700 dark:text-emerald-400 font-bold">${formatLKR(mInc)}</td>
-                <td class="py-2 px-2.5 text-right text-rose-600 dark:text-rose-400 font-bold">${formatLKR(mExp)}</td>
-                <td class="py-2 px-2.5 text-right text-amber-700 dark:text-amber-300 font-bold">${formatLKR(mLoan)}</td>
-              </tr>
-            `;
-          }
-
-          rowsHtml += `
-            <tr class="bg-slate-100 dark:bg-slate-800/90 font-extrabold">
-              <td class="py-2 px-2.5">වාර්ෂික එකතුව (${selectedYear})</td>
-              <td class="py-2 px-2.5 text-right text-emerald-700 dark:text-emerald-400">${formatLKR(yIncTotal)}</td>
-              <td class="py-2 px-2.5 text-right text-rose-600 dark:text-rose-400">${formatLKR(yExpTotal)}</td>
-              <td class="py-2 px-2.5 text-right text-amber-700 dark:text-amber-300">${formatLKR(yLoanTotal)}</td>
-            </tr>
-          `;
-          tbody.innerHTML = rowsHtml;
+        if (sortedDates.length === 0) {
+          ledgerBody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-xs text-slate-400">තේරූ කාලසීමාව සඳහා වාර්තා නොමැත.</td></tr>`;
           return;
         }
 
-        if (ledgerTitle) ledgerTitle.textContent = `${selectedMonthIso} මාසයේ දෛනික ආදායම් / වියදම් වගුව`;
-        if (ledgerTag) ledgerTag.textContent = `මාසය: ${selectedMonthIso}`;
+        ledgerBody.innerHTML = sortedDates.map(d => {
+          const dayInc = state.incomes
+            .filter(x => x.date === d)
+            .reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          const dayExp = state.expenses
+            .filter(x => x.date === d)
+            .reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          const dayLoan = state.expenses
+            .filter(x => x.date === d && (x.category === 'බැංකු වාරික' || Boolean(x.loanId)))
+            .reduce((s, x) => s + (Number(x.amount) || 0), 0);
 
-        const [yNum, mNum] = selectedMonthIso.split('-').map(Number);
-        const daysInMonth = new Date(yNum, mNum, 0).getDate();
-
-        let rowsHtml = '';
-        let mIncTotal = 0;
-        let mExpTotal = 0;
-        let mLoanTotal = 0;
-
-        for (let day = 1; day <= daysInMonth; day++) {
-          const d = `${selectedMonthIso}-${String(day).padStart(2, '0')}`;
-          const dInc = state.incomes.filter(i => i.date === d).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-          const dExp = state.expenses.filter(e => e.date === d).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-          const dLoan = allLoanPays.filter(p => p.date === d).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-
-          mIncTotal += dInc;
-          mExpTotal += dExp;
-          mLoanTotal += dLoan;
-
-          const isSelectedDay = d === selectedDateIso;
-          rowsHtml += `
+          const isSelectedDay = d === selDate;
+          return `
             <tr class="${isSelectedDay ? 'bg-emerald-50/70 dark:bg-emerald-950/30 font-bold' : ''}">
-              <td class="py-2 px-2.5 font-bold">${d}</td>
-              <td class="py-2 px-2.5 text-right text-emerald-700 dark:text-emerald-400 font-bold">${formatLKR(dInc)}</td>
-              <td class="py-2 px-2.5 text-right text-rose-600 dark:text-rose-400 font-bold">${formatLKR(dExp)}</td>
-              <td class="py-2 px-2.5 text-right text-amber-700 dark:text-amber-300 font-bold">${formatLKR(dLoan)}</td>
+              <td class="py-2 px-2.5 font-bold whitespace-nowrap">${escapeHtml(d)}</td>
+              <td class="py-2 px-2.5 text-right font-extrabold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${formatLKR(dayInc)}</td>
+              <td class="py-2 px-2.5 text-right font-extrabold text-rose-600 dark:text-rose-400 whitespace-nowrap">${formatLKR(dayExp)}</td>
+              <td class="py-2 px-2.5 text-right font-extrabold text-amber-600 dark:text-amber-400 whitespace-nowrap">${formatLKR(dayLoan)}</td>
             </tr>
           `;
-        }
-
-        rowsHtml += `
-          <tr class="bg-slate-100 dark:bg-slate-800/90 font-extrabold">
-            <td class="py-2 px-2.5">මාසික එකතුව (${selectedMonthIso})</td>
-            <td class="py-2 px-2.5 text-right text-emerald-700 dark:text-emerald-400">${formatLKR(mIncTotal)}</td>
-            <td class="py-2 px-2.5 text-right text-rose-600 dark:text-rose-400">${formatLKR(mExpTotal)}</td>
-            <td class="py-2 px-2.5 text-right text-amber-700 dark:text-amber-300">${formatLKR(mLoanTotal)}</td>
-          </tr>
-        `;
-        tbody.innerHTML = rowsHtml;
+        }).join('');
       }
 
-      /* =====================================================================
-       * Backup & Restore (Clipboard + Share/Download + File Picker)
-       * ===================================================================== */
-      function buildBackupJsonString() {
-        return JSON.stringify({
+      function buildBackupPayload() {
+        return {
           exportedAt: new Date().toISOString(),
+          app: 'Easy POS',
           version: 8,
           data: state
-        }, null, 2);
+        };
       }
 
-      function applyRestoredBackupText(rawText) {
-        try {
-          const parsed = JSON.parse(rawText);
-          const incoming = parsed && parsed.data ? parsed.data : parsed;
-          if (!incoming || !Array.isArray(incoming.items)) {
-            showToast('වලංගු නොවන Backup දත්ත ගොනුවකි.', 'error');
-            return false;
-          }
-          state = {
-            version: 8,
-            shop: incoming.shop || state.shop,
-            items: incoming.items || [],
-            bills: incoming.bills || [],
-            creditBills: incoming.creditBills || [],
-            expenses: incoming.expenses || [],
-            incomes: incoming.incomes || [],
-            categories: Array.isArray(incoming.categories) && incoming.categories.length > 0
-              ? incoming.categories
-              : [...DEFAULT_CATEGORIES],
-            loans: incoming.loans || []
-          };
-          saveDatabase();
-          refreshShopHeader();
-          renderAll();
-          showToast('Backup දත්ත සාර්ථකව Restore කරන ලදී!', 'success');
-          return true;
-        } catch (_) {
-          showToast('Backup දත්ත කියවීමට නොහැකි විය.', 'error');
-          return false;
-        }
-      }
-
-      async function copyBackupToClipboard() {
-        const jsonStr = buildBackupJsonString();
-        const ta = document.getElementById('backup-paste-textarea');
-        if (ta) ta.value = jsonStr;
-        await copyTextToClipboard(jsonStr, 'Backup දත්ත Clipboard එකට Copy විය! Notes/WhatsApp වල Paste කර තබන්න.');
+      async function exportBackupToClipboard() {
+        const jsonStr = JSON.stringify(buildBackupPayload(), null, 2);
+        await copyTextToClipboard(jsonStr, 'Backup JSON කොපි කරන ලදී! Notes/WhatsApp වල Paste කර තබාගන්න.');
       }
 
       async function exportBackupFile() {
-        const jsonStr = buildBackupJsonString();
-        const fileName = `easy-pos-backup-${getTodayISO()}.json`;
-
+        const jsonStr = JSON.stringify(buildBackupPayload(), null, 2);
+        const fileName = `EasyPOS-Backup-${getTodayISO()}.json`;
         try {
-          if (navigator.share && typeof File !== 'undefined') {
-            const file = new File([jsonStr], fileName, { type: 'application/json' });
-            if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-              await navigator.share({
-                title: 'Easy POS Backup',
-                text: 'Easy POS Backup JSON File',
-                files: [file]
-              });
-              showToast('Backup ගොනුව Share කරන ලදී.', 'success');
-              return;
-            }
+          const blob = new Blob([jsonStr], { type: 'application/json' });
+          const file = new File([blob], fileName, { type: 'application/json' });
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'Easy POS Backup',
+              text: 'Easy POS Backup File',
+              files: [file]
+            });
+            showToast('Backup ගොනුව Share/Save කෙරිණි.', 'success');
+            return;
           }
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
+        } catch (_) {}
 
         try {
           const blob = new Blob([jsonStr], { type: 'application/json' });
@@ -4024,23 +3868,47 @@
           const a = document.createElement('a');
           a.href = url;
           a.download = fileName;
-          document.body.appendChild(a);
           a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
           showToast('Backup ගොනුව Download විය.', 'success');
         } catch (_) {
-          await copyBackupToClipboard();
+          await copyTextToClipboard(jsonStr, 'File Download අවහිර බැවින් Backup JSON කොපි කරන ලදී!');
         }
       }
 
-      function restoreBackupFromFile(file) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = e => {
-          applyRestoredBackupText(e.target.result);
-        };
-        reader.readAsText(file);
+      function applyRestoredBackupText(rawText) {
+        try {
+          const parsed = JSON.parse(String(rawText || '').trim());
+          const payload = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+          if (!payload || !Array.isArray(payload.items)) {
+            showToast('වලංගු නොවන Backup දත්තයකි.', 'error');
+            return;
+          }
+
+          state = {
+            version: 8,
+            shop: payload.shop || state.shop,
+            items: payload.items || [],
+            bills: payload.bills || [],
+            creditBills: payload.creditBills || [],
+            expenses: payload.expenses || [],
+            incomes: payload.incomes || [],
+            categories: Array.isArray(payload.categories) && payload.categories.length > 0
+              ? payload.categories
+              : [...DEFAULT_CATEGORIES],
+            loans: payload.loans || []
+          };
+
+          saveDatabase();
+          refreshShopHeader();
+          syncAllCalendarsToDate(getTodayISO());
+          renderAll();
+          const ta = document.getElementById('backup-paste-textarea');
+          if (ta) ta.value = '';
+          showToast('සියලු දත්ත සාර්ථකව Restore කරන ලදී!', 'success');
+        } catch (_) {
+          showToast('Backup දත්ත කියවීමට නොහැකි විය.', 'error');
+        }
       }
 
       function renderAll() {
@@ -4053,16 +3921,19 @@
       }
 
       function bindEvents() {
-        document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
-        document.getElementById('confirm-ok-btn').addEventListener('click', handleConfirmOkClick);
-        document.getElementById('confirm-modal').addEventListener('click', e => {
-          if (e.target.id === 'confirm-modal') closeConfirmModal();
+        document.getElementById('brand-home-btn').addEventListener('click', () => switchTab('billing'));
+
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
         });
 
-        document.getElementById('loan-confirm-cancel-btn').addEventListener('click', closeLoanConfirmModal);
-        document.getElementById('loan-confirm-ok-btn').addEventListener('click', executeConfirmedLoanInstallment);
-        document.getElementById('loan-confirm-modal').addEventListener('click', e => {
-          if (e.target.id === 'loan-confirm-modal') closeLoanConfirmModal();
+        document.getElementById('quick-theme-btn').addEventListener('click', toggleTheme);
+        document.getElementById('settings-theme-toggle-btn').addEventListener('click', toggleTheme);
+        document.getElementById('toggle-large-bill-btn').addEventListener('click', () => {
+          billLargeMode = !billLargeMode;
+          try { localStorage.setItem(BILL_LARGE_KEY, billLargeMode ? '1' : '0'); } catch (_) {}
+          applyBillLargeMode();
+          showToast(billLargeMode ? 'බිල්පත් අකුරු විශාල කරන ලදී (A+)' : 'සාමාන්‍ය අකුරු ප්‍රමාණයට සකසන ලදී', 'info');
         });
 
         document.getElementById('setup-form').addEventListener('submit', e => {
@@ -4070,45 +3941,33 @@
           const name = document.getElementById('setup-name').value.trim();
           const address = document.getElementById('setup-address').value.trim();
           const phone = document.getElementById('setup-phone').value.trim();
-          if (!name || !address || !phone) {
-            showToast('කරුණාකර කඩේ නම, ඇඩ්‍රස් එක සහ දුරකථන අංකය ඇතුළත් කරන්න.', 'error');
-            return;
-          }
+          if (!name || !address || !phone) return;
+
           state.shop = { name, address, phone };
           saveDatabase();
           document.getElementById('setup-overlay').classList.add('hidden');
           refreshShopHeader();
-          showToast('කඩේ විස්තර සුරැකිණි!', 'success');
-        });
-
-        document.getElementById('brand-home-btn').addEventListener('click', () => switchTab('billing'));
-        document.getElementById('quick-theme-btn').addEventListener('click', toggleTheme);
-        document.getElementById('settings-theme-toggle-btn').addEventListener('click', toggleTheme);
-
-        document.getElementById('toggle-large-bill-btn').addEventListener('click', () => {
-          billLargeMode = !billLargeMode;
-          try { localStorage.setItem(BILL_LARGE_KEY, billLargeMode ? '1' : '0'); } catch (_) {}
-          applyBillLargeMode();
-          showToast(billLargeMode ? 'බිල්පත් අකුරු විශාල කරන ලදී.' : 'සාමාන්‍ය අකුරු ප්‍රමාණයට සකසන ලදී.', 'info');
+          showToast('කඩේ විස්තර සුරැකුණි!', 'success');
         });
 
         document.getElementById('open-settings-btn').addEventListener('click', () => {
           document.getElementById('settings-shop-name').value = state.shop.name || '';
           document.getElementById('settings-shop-address').value = state.shop.address || '';
           document.getElementById('settings-shop-phone').value = state.shop.phone || '';
-          document.getElementById('backup-paste-textarea').value = buildBackupJsonString();
           document.getElementById('settings-modal').classList.remove('hidden');
         });
+
         document.getElementById('settings-close-btn').addEventListener('click', () => {
           document.getElementById('settings-modal').classList.add('hidden');
         });
+
         document.getElementById('settings-shop-form').addEventListener('submit', e => {
           e.preventDefault();
-          const name = document.getElementById('settings-shop-name').value.trim();
-          const address = document.getElementById('settings-shop-address').value.trim();
-          const phone = document.getElementById('settings-shop-phone').value.trim();
-          if (!name) return;
-          state.shop = { name, address, phone };
+          state.shop = {
+            name: document.getElementById('settings-shop-name').value.trim(),
+            address: document.getElementById('settings-shop-address').value.trim(),
+            phone: document.getElementById('settings-shop-phone').value.trim()
+          };
           saveDatabase();
           refreshShopHeader();
           document.getElementById('settings-modal').classList.add('hidden');
@@ -4116,66 +3975,133 @@
         });
 
         document.getElementById('reopen-setup-btn').addEventListener('click', () => {
-          clearSetupMarkers();
           document.getElementById('settings-modal').classList.add('hidden');
+          clearSetupMarkers();
           document.getElementById('setup-name').value = state.shop.name || '';
           document.getElementById('setup-address').value = state.shop.address || '';
           document.getElementById('setup-phone').value = state.shop.phone || '';
           document.getElementById('setup-overlay').classList.remove('hidden');
         });
 
-        document.getElementById('backup-copy-clipboard-btn').addEventListener('click', copyBackupToClipboard);
+        document.getElementById('backup-copy-clipboard-btn').addEventListener('click', exportBackupToClipboard);
         document.getElementById('backup-download-btn').addEventListener('click', exportBackupFile);
         document.getElementById('backup-paste-restore-btn').addEventListener('click', () => {
-          const raw = document.getElementById('backup-paste-textarea').value.trim();
-          if (!raw) {
-            showToast('කරුණාකර Backup JSON text එක Paste කරන්න.', 'error');
+          const txt = document.getElementById('backup-paste-textarea').value;
+          if (!txt.trim()) {
+            showToast('කරුණාකර Backup JSON Text Paste කරන්න.', 'error');
             return;
           }
-          if (applyRestoredBackupText(raw)) {
-            document.getElementById('settings-modal').classList.add('hidden');
-          }
-        });
-        document.getElementById('backup-restore-input').addEventListener('change', e => {
-          const file = e.target.files && e.target.files[0];
-          if (file) restoreBackupFromFile(file);
-          e.target.value = '';
-          document.getElementById('settings-modal').classList.add('hidden');
+          applyRestoredBackupText(txt);
         });
 
-        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        document.getElementById('backup-restore-input').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => applyRestoredBackupText(ev.target.result);
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.querySelectorAll('.cat-filter-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            switchTab(btn.getAttribute('data-tab'));
+            currentCatalogFilter = btn.getAttribute('data-cat-filter') || 'all';
+            renderCatalogGrid();
           });
         });
 
-        document.getElementById('clear-bill-btn').addEventListener('click', () => {
-          activeBill = [];
-          document.getElementById('bill-cash-received-input').value = '';
-          document.getElementById('bill-discount-input').value = '';
-          renderActiveBill();
+        document.getElementById('pos-search-input').addEventListener('input', renderCatalogGrid);
+        document.getElementById('billing-quick-add-item-btn').addEventListener('click', () => {
+          switchTab('stock-expenses');
+          resetInventoryForm();
+          setTimeout(() => document.getElementById('item-name-input')?.focus(), 80);
         });
 
-        document.getElementById('bill-date-today-btn').addEventListener('click', () => {
-          document.getElementById('bill-entry-date-input').value = getTodayISO();
-          showToast('බිල්පතේ දිනය අද දිනයට සකසන ලදී.', 'info');
+        document.getElementById('pos-product-grid').addEventListener('click', e => {
+          const card = e.target.closest('[data-add-item]');
+          if (!card) return;
+          addItemToActiveBill(card.getAttribute('data-add-item'));
         });
 
-        document.getElementById('custom-bill-add-btn').addEventListener('click', addCustomNonStockItemToBill);
+        document.getElementById('pos-barcode-add-btn').addEventListener('click', () => {
+          const input = document.getElementById('pos-barcode-input');
+          const code = input.value.trim().toLowerCase();
+          if (!code) return;
+          const hit = state.items.find(i => (i.barcode || '').trim().toLowerCase() === code);
+          if (!hit) {
+            showToast('එම බාකොඩ් අංකයට භාණ්ඩයක් හමු නොවීය.', 'error');
+            return;
+          }
+          addItemToActiveBill(hit.id);
+          input.value = '';
+        });
+
+        document.getElementById('pos-barcode-input').addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('pos-barcode-add-btn').click();
+          }
+        });
+
+        document.getElementById('pos-barcode-scan-btn').addEventListener('click', () => startCameraBarcodeScan('billing'));
+        document.getElementById('pos-cam-scanner-close-btn').addEventListener('click', stopCameraScanner);
+        document.getElementById('pos-cam-torch-btn').addEventListener('click', toggleCameraTorch);
+        document.getElementById('item-scan-cam-btn').addEventListener('click', () => startCameraBarcodeScan('stock'));
+        document.getElementById('cam-scanner-close-btn').addEventListener('click', stopCameraScanner);
+        document.getElementById('cam-torch-btn').addEventListener('click', toggleCameraTorch);
 
         document.getElementById('bill-lines-container').addEventListener('click', e => {
           const btn = e.target.closest('button[data-action]');
           if (!btn) return;
           const uid = btn.getAttribute('data-uid');
           const action = btn.getAttribute('data-action');
-          if (action === 'inc') stepBillLineQty(uid, 1);
-          if (action === 'dec') stepBillLineQty(uid, -1);
+          stepBillLineQty(uid, action === 'inc' ? 1 : -1, false);
         });
 
         document.getElementById('bill-lines-container').addEventListener('input', e => {
-          const inp = e.target.closest('input[data-bill-price-uid]');
-          if (!inp) return;
-          updateActiveBillLinePrice(inp.getAttribute('data-bill-price-uid'), inp.value);
+          const priceInput = e.target.closest('input[data-bill-price-uid]');
+          if (!priceInput) return;
+          updateActiveBillLinePrice(priceInput.getAttribute('data-bill-price-uid'), priceInput.value);
+        });
+
+        document.getElementById('custom-bill-add-btn').addEventListener('click', addCustomNonStockItemToBill);
+        ['custom-bill-name', 'custom-bill-price', 'custom-bill-qty'].forEach(id => {
+          document.getElementById(id).addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              addCustomNonStockItemToBill();
+            }
+          });
+        });
+
+        document.getElementById('bill-date-today-btn').addEventListener('click', () => {
+          document.getElementById('bill-entry-date-input').value = getTodayISO();
+          showToast('බිල්පත් දිනය අද දිනයට සකසන ලදී.', 'info');
+        });
+
+        document.getElementById('bill-deduct-stock-checkbox').addEventListener('change', () => {
+          if (document.getElementById('bill-deduct-stock-checkbox').checked) {
+            activeBill.forEach(line => {
+              if (line.isCustom) return;
+              const item = state.items.find(i => i.id === line.itemId || i.name === line.name);
+              if (item) {
+                const maxStock = Math.max(0, Number(item.stock) || 0);
+                if (Number(line.qty) > maxStock) {
+                  line.qty = Number(maxStock.toFixed(3));
+                  line.measureLabel = formatMeasureLabel(line);
+                }
+              }
+            });
+            renderActiveBill();
+          }
+        });
+
+        document.getElementById('clear-bill-btn').addEventListener('click', () => {
+          activeBill = [];
+          document.getElementById('bill-cash-received-input').value = '';
+          document.getElementById('bill-discount-input').value = '';
+          document.getElementById('bill-entry-date-input').value = getTodayISO();
+          renderActiveBill();
         });
 
         document.getElementById('pay-mode-cash-btn').addEventListener('click', () => setPaymentMode('cash'));
@@ -4192,7 +4118,8 @@
             if (preset === 'exact') {
               cashInput.value = grandTotal > 0 ? grandTotal.toFixed(2) : '';
             } else {
-              cashInput.value = Number(preset).toFixed(2);
+              const current = parseFloat(cashInput.value) || 0;
+              cashInput.value = (current + Number(preset)).toFixed(2);
             }
             updateBillTotalsUI();
           });
@@ -4200,7 +4127,7 @@
 
         document.getElementById('copy-active-bill-btn').addEventListener('click', () => {
           if (activeBill.length === 0) {
-            showToast('කොපි කිරීමට බිල්පතේ භාණ්ඩ නොමැත.', 'error');
+            showToast('බිල්පතේ භාණ්ඩ නොමැත.', 'error');
             return;
           }
           const { subtotal, discount, grandTotal, cashReceived, changeDue, balanceDue } = getBillPricing();
@@ -4208,14 +4135,14 @@
             ? document.getElementById('inline-credit-name').value.trim()
             : '';
           const billDate = document.getElementById('bill-entry-date-input')?.value || getTodayISO();
-          const txt = buildBillCopyText({
+          const text = buildBillCopyText({
             title: currentPaymentMode === 'credit' ? 'ණය බිල්පත' : 'මුදල් බිල්පත',
             date: billDate,
             customerName,
             items: activeBill.map(l => ({
               name: l.name,
-              qty: l.qty,
               unitPrice: l.unitPrice,
+              qty: l.qty,
               measureText: formatMeasureLabel(l),
               lineTotal: Number((Number(l.unitPrice) * Number(l.qty)).toFixed(2))
             })),
@@ -4226,85 +4153,28 @@
             changeDue,
             remainingDue: currentPaymentMode === 'credit' ? balanceDue : null
           });
-          copyTextToClipboard(txt, 'බිල්පත කොපි කරන ලදී!');
+          copyTextToClipboard(text, 'බිල්පත කොපි කරන ලදී!');
         });
 
         document.getElementById('checkout-complete-btn').addEventListener('click', completeBillCheckout);
 
-        document.querySelectorAll('.cat-filter-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            currentCatalogFilter = btn.getAttribute('data-cat-filter') || 'all';
-            renderCatalogGrid();
-          });
-        });
-
-        document.getElementById('pos-search-input').addEventListener('input', renderCatalogGrid);
-
-        document.getElementById('billing-quick-add-item-btn').addEventListener('click', () => {
-          switchTab('stock-expenses');
-          resetInventoryForm();
-          setTimeout(() => {
-            const nameInput = document.getElementById('item-name-input');
-            if (nameInput) {
-              nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-              nameInput.focus();
-            }
-          }, 80);
-        });
-
-        document.getElementById('pos-barcode-add-btn').addEventListener('click', () => {
-          const code = document.getElementById('pos-barcode-input').value.trim();
-          if (!code) return;
-          const hit = state.items.find(i => (i.barcode || '').trim().toLowerCase() === code.toLowerCase());
-          if (hit) {
-            addItemToActiveBill(hit.id);
-            document.getElementById('pos-barcode-input').value = '';
-          } else {
-            showToast('එම බාකොඩ් අංකයට භාණ්ඩයක් හමු නොවීය.', 'error');
-          }
-        });
-
-        document.getElementById('pos-barcode-scan-btn').addEventListener('click', () => startCameraBarcodeScan('billing'));
-        document.getElementById('pos-cam-scanner-close-btn').addEventListener('click', stopCameraScanner);
-        document.getElementById('pos-cam-torch-btn').addEventListener('click', toggleCameraTorch);
-
-        document.getElementById('pos-product-grid').addEventListener('click', e => {
-          const btn = e.target.closest('button[data-add-item]');
-          if (!btn) return;
-          addItemToActiveBill(btn.getAttribute('data-add-item'));
-        });
-
-        document.getElementById('low-stock-items-list').addEventListener('click', e => {
-          const btn = e.target.closest('button[data-quick-restock-id]');
-          if (!btn) return;
-          const id = btn.getAttribute('data-quick-restock-id');
-          const item = state.items.find(i => i.id === id);
-          if (!item) return;
-          item.stock = Number(((Number(item.stock) || 0) + 5).toFixed(3));
-          saveDatabase();
-          renderAll();
-          showToast(`"${item.name}" තොගයට +5 එක් කෙරිණි.`, 'success');
-        });
-
         document.getElementById('item-form').addEventListener('submit', saveInventoryForm);
         document.getElementById('stock-quick-new-btn').addEventListener('click', () => {
           resetInventoryForm();
-          const nameInput = document.getElementById('item-name-input');
-          nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          nameInput.focus();
+          document.getElementById('item-name-input')?.focus();
           showToast('නව භාණ්ඩයක් ඇතුළත් කිරීමට සූදානම්.', 'info');
         });
         document.getElementById('item-cancel-edit-btn').addEventListener('click', resetInventoryForm);
         document.getElementById('inv-search-input').addEventListener('input', renderStockAndExpensesTab);
 
         document.getElementById('restock-apply-btn').addEventListener('click', () => {
-          const id = document.getElementById('restock-item-select').value;
+          const itemId = document.getElementById('restock-item-select').value;
           const addQty = parseFloat(document.getElementById('restock-qty-input').value);
-          if (!id || isNaN(addQty) || addQty <= 0) {
+          if (!itemId || isNaN(addQty) || addQty <= 0) {
             showToast('භාණ්ඩය සහ එක් කරන ප්‍රමාණය ඇතුළත් කරන්න.', 'error');
             return;
           }
-          const item = state.items.find(i => i.id === id);
+          const item = state.items.find(i => i.id === itemId);
           if (!item) return;
           item.stock = Number(((Number(item.stock) || 0) + addQty).toFixed(3));
           document.getElementById('restock-qty-input').value = '';
@@ -4313,17 +4183,29 @@
           showToast(`${item.name} තොගයට +${addQty} එක් කෙරිණි.`, 'success');
         });
 
+        document.getElementById('low-stock-items-list').addEventListener('click', e => {
+          const btn = e.target.closest('[data-quick-restock-id]');
+          if (!btn) return;
+          const itemId = btn.getAttribute('data-quick-restock-id');
+          const item = state.items.find(i => i.id === itemId);
+          if (!item) return;
+          item.stock = Number(((Number(item.stock) || 0) + 5).toFixed(3));
+          saveDatabase();
+          renderAll();
+          showToast(`${item.name} තොගයට +5 එක් කෙරිණි.`, 'success');
+        });
+
         document.getElementById('inv-list-container').addEventListener('click', e => {
-          const editBtn = e.target.closest('button[data-edit-item]');
+          const editBtn = e.target.closest('[data-edit-item]');
           if (editBtn) {
             startEditInventoryItem(editBtn.getAttribute('data-edit-item'));
             return;
           }
-          const delBtn = e.target.closest('button[data-delete-item]');
+          const delBtn = e.target.closest('[data-delete-item]');
           if (delBtn) {
             const id = delBtn.getAttribute('data-delete-item');
-            const item = state.items.find(i => i.id === id);
-            requestTwoStepDelete(`"${item ? item.name : 'භාණ්ඩය'}" තොගයෙන් මකන්නද?`, () => {
+            const target = state.items.find(i => i.id === id);
+            requestTwoStepDelete(`"${target ? target.name : 'මෙම භාණ්ඩය'}" තොගයෙන් මැකීමට අවශ්‍යද?`, () => {
               state.items = state.items.filter(i => i.id !== id);
               saveDatabase();
               renderAll();
@@ -4332,9 +4214,9 @@
           }
         });
 
-        document.getElementById('exp-category-select').addEventListener('change', e => {
+        document.getElementById('exp-category-select').addEventListener('change', () => {
+          const isCustom = document.getElementById('exp-category-select').value === CUSTOM_CAT_OPTION_VALUE;
           const customInput = document.getElementById('exp-custom-category-input');
-          const isCustom = e.target.value === CUSTOM_CAT_OPTION_VALUE;
           customInput.classList.toggle('hidden', !isCustom);
           if (isCustom) customInput.focus();
         });
@@ -4345,28 +4227,26 @@
         document.getElementById('exp-filter-year').addEventListener('change', () => {
           const y = document.getElementById('exp-filter-year').value;
           const m = document.getElementById('exp-filter-month').value;
-          const dInput = document.getElementById('exp-filter-date');
-          const dayPart = (dInput.value || getTodayISO()).split('-')[2] || '01';
-          dInput.value = clampDayToYearMonth(y, m, dayPart);
+          const curD = (document.getElementById('exp-filter-date').value || getTodayISO()).split('-')[2] || '01';
+          document.getElementById('exp-filter-date').value = clampDayToYearMonth(y, m, curD);
           renderStockAndExpensesTab();
         });
 
         document.getElementById('exp-filter-month').addEventListener('change', () => {
           const y = document.getElementById('exp-filter-year').value;
           const m = document.getElementById('exp-filter-month').value;
-          const dInput = document.getElementById('exp-filter-date');
-          const dayPart = (dInput.value || getTodayISO()).split('-')[2] || '01';
-          dInput.value = clampDayToYearMonth(y, m, dayPart);
+          const curD = (document.getElementById('exp-filter-date').value || getTodayISO()).split('-')[2] || '01';
+          document.getElementById('exp-filter-date').value = clampDayToYearMonth(y, m, curD);
           renderStockAndExpensesTab();
         });
 
         document.getElementById('exp-filter-date').addEventListener('change', () => {
           const val = document.getElementById('exp-filter-date').value;
-          if (!val) return;
-          const [y, m] = val.split('-');
-          populateYearSelectElement('exp-filter-year', y);
-          document.getElementById('exp-filter-month').value = m;
-          expenseScopeMode = 'day';
+          if (val) {
+            const [y, m] = val.split('-');
+            populateYearSelectElement('exp-filter-year', y);
+            document.getElementById('exp-filter-month').value = m;
+          }
           renderStockAndExpensesTab();
         });
 
@@ -4376,7 +4256,6 @@
           populateYearSelectElement('exp-filter-year', y);
           document.getElementById('exp-filter-month').value = m;
           document.getElementById('exp-filter-date').value = today;
-          expenseScopeMode = 'day';
           renderStockAndExpensesTab();
         });
 
@@ -4388,212 +4267,198 @@
         });
 
         document.getElementById('stock-tab-expense-list').addEventListener('click', e => {
-          const editBtn = e.target.closest('button[data-edit-exp]');
+          const editBtn = e.target.closest('[data-edit-exp]');
           if (editBtn) {
             const exp = state.expenses.find(x => x.id === editBtn.getAttribute('data-edit-exp'));
             if (!exp) return;
             document.getElementById('exp-edit-id').value = exp.id;
             renderExpenseCategorySelect(exp.category || '');
             document.getElementById('exp-amount-input').value = exp.amount;
-            document.getElementById('exp-date-input').value = exp.date || getTodayISO();
+            document.getElementById('exp-date-input').value = exp.date;
             document.getElementById('exp-note-input').value = exp.note || '';
             document.getElementById('exp-form-heading').textContent = 'වියදම සංස්කරණය කරන්න';
             document.getElementById('exp-submit-btn').textContent = 'වෙනස්කම් සුරකින්න';
             document.getElementById('exp-cancel-edit-btn').classList.remove('hidden');
-            document.getElementById('exp-amount-input').scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
           }
 
-          const delBtn = e.target.closest('button[data-delete-exp]');
+          const delBtn = e.target.closest('[data-delete-exp]');
           if (delBtn) {
-            const id = delBtn.getAttribute('data-delete-exp');
-            const exp = state.expenses.find(x => x.id === id);
-            requestTwoStepDelete(`${exp ? `${exp.date} (${formatLKR(exp.amount)})` : 'මෙම වියදම'} මකන්නද?`, () => {
-              deleteExpenseAndRecalculate(id);
+            const expId = delBtn.getAttribute('data-delete-exp');
+            const target = state.expenses.find(x => x.id === expId);
+            requestTwoStepDelete(`"${target ? (target.note || target.category) : 'මෙම වියදම'}" මැකීමට අවශ්‍යද?`, () => {
+              deleteExpenseAndRecalculate(expId);
             });
           }
         });
 
-        document.getElementById('item-scan-cam-btn').addEventListener('click', () => startCameraBarcodeScan('stock'));
-        document.getElementById('cam-scanner-close-btn').addEventListener('click', stopCameraScanner);
-        document.getElementById('cam-torch-btn').addEventListener('click', toggleCameraTorch);
-
         document.getElementById('credit-search-input').addEventListener('input', renderCreditTab);
+
         document.getElementById('credit-list-container').addEventListener('click', e => {
-          const repayBtn = e.target.closest('button[data-repay-group]');
+          const repayBtn = e.target.closest('[data-repay-group]');
           if (repayBtn) {
             applyCustomerCreditPayment(decodeURIComponent(repayBtn.getAttribute('data-repay-group')));
             return;
           }
 
-          const waBtn = e.target.closest('button[data-whatsapp-group]');
+          const waBtn = e.target.closest('[data-whatsapp-group]');
           if (waBtn) {
-            const gKey = decodeURIComponent(waBtn.getAttribute('data-whatsapp-group'));
-            const group = getConsolidatedCustomerCredits().find(g => g.key === gKey);
+            const key = decodeURIComponent(waBtn.getAttribute('data-whatsapp-group'));
+            const group = getConsolidatedCustomerCredits().find(g => g.key === key);
             if (group) shareCreditGroupOnWhatsApp(group);
             return;
           }
 
-          const cpBtn = e.target.closest('button[data-copy-group]');
-          if (cpBtn) {
-            const gKey = decodeURIComponent(cpBtn.getAttribute('data-copy-group'));
-            const group = getConsolidatedCustomerCredits().find(g => g.key === gKey);
-            if (!group) return;
-            const summaryText = [
-              `*${state.shop.name || 'Easy POS'} — ණය ගිණුම*`,
-              `ගනුදෙනුකරු: ${group.customerName}`,
-              group.customerPhone ? `දුරකථන: ${group.customerPhone}` : '',
-              `බිල්පත් ගණන: ${group.bills.length}`,
-              `මුළු ණය: ${formatLKR(group.totalAmount)}`,
-              `ගෙවූ මුදල: ${formatLKR(group.paidAmount)}`,
-              `*මුළු ඉතිරි ණය: ${formatLKR(group.remainingAmount)}*`
-            ].filter(Boolean).join('\n');
-            copyTextToClipboard(summaryText, 'ණය විස්තරය කොපි කරන ලදී!');
+          const copyBtn = e.target.closest('[data-copy-group]');
+          if (copyBtn) {
+            const key = decodeURIComponent(copyBtn.getAttribute('data-copy-group'));
+            const group = getConsolidatedCustomerCredits().find(g => g.key === key);
+            if (group) {
+              const allItems = group.bills.flatMap(b => b.items || []);
+              const text = buildBillCopyText({
+                title: `ණය බිල්පත් (${group.bills.length})`,
+                customerName: `${group.customerName}${group.customerPhone ? ` (${group.customerPhone})` : ''}`,
+                items: allItems,
+                subtotal: group.totalAmount,
+                total: group.totalAmount,
+                cashReceived: group.paidAmount,
+                remainingDue: group.remainingAmount
+              });
+              copyTextToClipboard(text, 'ණය විස්තරය කොපි කරන ලදී!');
+            }
             return;
           }
 
-          const delBtn = e.target.closest('button[data-delete-credit]');
-          if (delBtn) {
-            const creditBillId = delBtn.getAttribute('data-delete-credit');
-            const cb = state.creditBills.find(c => c.id === creditBillId);
-            requestTwoStepDelete(`${cb ? `${cb.customerName} (${cb.billNo})` : 'මෙම ණය බිල'} මකන්නද?`, () => {
-              deleteCreditBillAndRecalculate(creditBillId);
+          const delCreditBtn = e.target.closest('[data-delete-credit]');
+          if (delCreditBtn) {
+            const crId = delCreditBtn.getAttribute('data-delete-credit');
+            const cb = state.creditBills.find(c => c.id === crId);
+            requestTwoStepDelete(`ණය බිල්පත (${cb ? cb.billNo : ''}) මැකීමට අවශ්‍යද?`, () => {
+              deleteCreditBillAndRecalculate(crId);
             });
           }
         });
 
+        const newLoanModal = document.getElementById('new-loan-modal');
         document.getElementById('open-new-loan-modal-btn').addEventListener('click', () => {
           syncLoanFrequencyPills('daily');
-          document.getElementById('new-loan-modal').classList.remove('hidden');
-          document.getElementById('modal-loan-name').focus();
+          newLoanModal.classList.remove('hidden');
         });
-        document.getElementById('new-loan-modal-close-btn').addEventListener('click', () => {
-          document.getElementById('new-loan-modal').classList.add('hidden');
-        });
-        document.getElementById('new-loan-modal-cancel-btn').addEventListener('click', () => {
-          document.getElementById('new-loan-modal').classList.add('hidden');
-        });
-        document.getElementById('new-loan-modal').addEventListener('click', e => {
-          if (e.target.id === 'new-loan-modal') {
-            document.getElementById('new-loan-modal').classList.add('hidden');
-          }
-        });
+        document.getElementById('new-loan-modal-close-btn').addEventListener('click', () => newLoanModal.classList.add('hidden'));
+        document.getElementById('new-loan-modal-cancel-btn').addEventListener('click', () => newLoanModal.classList.add('hidden'));
 
-        document.querySelectorAll('[data-loan-freq-pill]').forEach(pill => {
-          pill.addEventListener('click', () => {
-            syncLoanFrequencyPills(pill.getAttribute('data-loan-freq-pill'));
-          });
+        document.querySelectorAll('[data-loan-freq-pill]').forEach(btn => {
+          btn.addEventListener('click', () => syncLoanFrequencyPills(btn.getAttribute('data-loan-freq-pill')));
         });
-        document.getElementById('modal-loan-freq').addEventListener('change', e => {
-          syncLoanFrequencyPills(e.target.value);
-        });
+        document.getElementById('modal-loan-freq').addEventListener('change', e => syncLoanFrequencyPills(e.target.value));
 
         document.getElementById('new-loan-modal-form').addEventListener('submit', e => {
           e.preventDefault();
           const name = document.getElementById('modal-loan-name').value.trim();
           const category = document.getElementById('modal-loan-category').value;
-          const frequency = document.getElementById('modal-loan-freq').value || 'daily';
+          const frequency = document.getElementById('modal-loan-freq').value;
           const borrowedRaw = parseFloat(document.getElementById('modal-loan-borrowed').value);
           const totalAmount = parseFloat(document.getElementById('modal-loan-total').value);
           const installmentAmount = parseFloat(document.getElementById('modal-loan-installment').value);
-          const initPaid = parseFloat(document.getElementById('modal-loan-init-paid').value);
+          const initPaidRaw = parseFloat(document.getElementById('modal-loan-init-paid').value);
+
+          const borrowedAmount = !isNaN(borrowedRaw) && borrowedRaw > 0 ? Number(borrowedRaw.toFixed(2)) : Number(totalAmount.toFixed(2));
+          const initPaid = !isNaN(initPaidRaw) && initPaidRaw > 0 ? Math.min(totalAmount, Number(initPaidRaw.toFixed(2))) : 0;
 
           if (!name || isNaN(totalAmount) || totalAmount <= 0 || isNaN(installmentAmount) || installmentAmount <= 0) {
-            showToast('කරුණාකර ණය නම, මුළු මුදල සහ වාරික මුදල ඇතුළත් කරන්න.', 'error');
+            showToast('කරුණාකර ණය විස්තර නිවැරදිව ඇතුළත් කරන්න.', 'error');
             return;
           }
 
-          const borrowedAmount = !isNaN(borrowedRaw) && borrowedRaw > 0
-            ? Number(borrowedRaw.toFixed(2))
-            : Number(totalAmount.toFixed(2));
-          const paidAmount = isNaN(initPaid) || initPaid < 0
-            ? 0
-            : Math.min(totalAmount, Number(initPaid.toFixed(2)));
-
           state.loans.unshift({
-            id: 'ln-' + Date.now(),
+            id: 'loan-' + Date.now(),
             name,
             category,
             frequency,
             borrowedAmount,
             totalAmount: Number(totalAmount.toFixed(2)),
             installmentAmount: Number(installmentAmount.toFixed(2)),
-            paidAmount,
+            paidAmount: initPaid,
             payments: []
           });
 
           saveDatabase();
           document.getElementById('new-loan-modal-form').reset();
           syncLoanFrequencyPills('daily');
-          document.getElementById('new-loan-modal').classList.add('hidden');
+          newLoanModal.classList.add('hidden');
           renderAll();
-          showToast(`"${name}" (${frequency === 'daily' ? 'දෛනික' : 'මාසික'}) ණය සුරැකිණි.`, 'success');
+          showToast(`"${name}" නව ණය එක් කෙරිණි!`, 'success');
         });
 
+        document.getElementById('loan-confirm-cancel-btn').addEventListener('click', closeLoanConfirmModal);
+        document.getElementById('loan-confirm-ok-btn').addEventListener('click', executeConfirmedLoanInstallment);
+
         document.getElementById('loan-cards-container').addEventListener('click', e => {
-          const payBtn = e.target.closest('button[data-pay-loan]');
+          const payBtn = e.target.closest('[data-pay-loan]');
           if (payBtn) {
             requestLoanInstallmentConfirmation(payBtn.getAttribute('data-pay-loan'));
             return;
           }
-
-          const delBtn = e.target.closest('button[data-delete-loan]');
-          if (delBtn) {
-            const loanId = delBtn.getAttribute('data-delete-loan');
+          const delLoanBtn = e.target.closest('[data-delete-loan]');
+          if (delLoanBtn) {
+            const loanId = delLoanBtn.getAttribute('data-delete-loan');
             const ln = state.loans.find(l => l.id === loanId);
-            requestTwoStepDelete(`"${ln ? ln.name : 'මෙම ණය'}" සම්පූර්ණයෙන් මකන්නද?`, () => {
+            requestTwoStepDelete(`"${ln ? ln.name : 'මෙම ණය'}" මැකීමට අවශ්‍යද?`, () => {
               deleteLoanAndRecalculate(loanId);
             });
           }
         });
 
         document.getElementById('rep-year-picker').addEventListener('change', () => {
+          const picker = document.getElementById('rep-date-picker');
           const y = document.getElementById('rep-year-picker').value;
           const m = document.getElementById('rep-month-only-picker').value;
-          const dInput = document.getElementById('rep-date-picker');
-          const dayPart = (dInput.value || getTodayISO()).split('-')[2] || '01';
-          dInput.value = clampDayToYearMonth(y, m, dayPart);
+          const curD = (picker.value || getTodayISO()).split('-')[2] || '01';
+          picker.value = clampDayToYearMonth(y, m, curD);
+          expandedPastBillId = null;
           renderReportsTab();
         });
 
         document.getElementById('rep-month-only-picker').addEventListener('change', () => {
+          const picker = document.getElementById('rep-date-picker');
           const y = document.getElementById('rep-year-picker').value;
           const m = document.getElementById('rep-month-only-picker').value;
-          const dInput = document.getElementById('rep-date-picker');
-          const dayPart = (dInput.value || getTodayISO()).split('-')[2] || '01';
-          dInput.value = clampDayToYearMonth(y, m, dayPart);
+          const curD = (picker.value || getTodayISO()).split('-')[2] || '01';
+          picker.value = clampDayToYearMonth(y, m, curD);
+          expandedPastBillId = null;
           renderReportsTab();
         });
 
         document.getElementById('rep-date-picker').addEventListener('change', () => {
           const val = document.getElementById('rep-date-picker').value;
-          if (!val) return;
-          const [y, m] = val.split('-');
-          populateYearSelectElement('rep-year-picker', y);
-          document.getElementById('rep-month-only-picker').value = m;
-          pastBillsScopeMode = 'day';
+          if (val) {
+            const [y, m] = val.split('-');
+            populateYearSelectElement('rep-year-picker', y);
+            document.getElementById('rep-month-only-picker').value = m;
+          }
+          expandedPastBillId = null;
           renderReportsTab();
         });
 
         document.getElementById('rep-prev-day-btn').addEventListener('click', () => {
-          const dInput = document.getElementById('rep-date-picker');
-          const nextIso = shiftIsoDate(dInput.value || getTodayISO(), -1);
-          const [y, m] = nextIso.split('-');
+          const picker = document.getElementById('rep-date-picker');
+          const shifted = shiftIsoDate(picker.value || getTodayISO(), -1);
+          const [y, m] = shifted.split('-');
           populateYearSelectElement('rep-year-picker', y);
           document.getElementById('rep-month-only-picker').value = m;
-          dInput.value = nextIso;
-          pastBillsScopeMode = 'day';
+          picker.value = shifted;
+          expandedPastBillId = null;
           renderReportsTab();
         });
 
         document.getElementById('rep-next-day-btn').addEventListener('click', () => {
-          const dInput = document.getElementById('rep-date-picker');
-          const nextIso = shiftIsoDate(dInput.value || getTodayISO(), 1);
-          const [y, m] = nextIso.split('-');
+          const picker = document.getElementById('rep-date-picker');
+          const shifted = shiftIsoDate(picker.value || getTodayISO(), 1);
+          const [y, m] = shifted.split('-');
           populateYearSelectElement('rep-year-picker', y);
           document.getElementById('rep-month-only-picker').value = m;
-          dInput.value = nextIso;
-          pastBillsScopeMode = 'day';
+          picker.value = shifted;
+          expandedPastBillId = null;
           renderReportsTab();
         });
 
@@ -4603,19 +4468,30 @@
           populateYearSelectElement('rep-year-picker', y);
           document.getElementById('rep-month-only-picker').value = m;
           document.getElementById('rep-date-picker').value = today;
-          pastBillsScopeMode = 'day';
+          expandedPastBillId = null;
           renderReportsTab();
         });
 
         document.querySelectorAll('.past-bill-scope-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             pastBillsScopeMode = btn.getAttribute('data-past-bill-scope') || 'day';
+            expandedPastBillId = null;
             renderReportsTab();
           });
         });
 
         document.getElementById('past-bills-container').addEventListener('click', e => {
-          const toggleBtn = e.target.closest('button[data-toggle-past-bill]');
+          const delBtn = e.target.closest('[data-delete-past-bill]');
+          if (delBtn) {
+            const billId = delBtn.getAttribute('data-delete-past-bill');
+            const bill = state.bills.find(b => b.id === billId);
+            requestTwoStepDelete(`බිල්පත (${bill ? bill.billNo : ''}) මකා දැමීමට අවශ්‍යද?`, () => {
+              deletePastBillAndRecalculate(billId);
+            });
+            return;
+          }
+
+          const toggleBtn = e.target.closest('[data-toggle-past-bill]');
           if (toggleBtn) {
             const id = toggleBtn.getAttribute('data-toggle-past-bill');
             expandedPastBillId = expandedPastBillId === id ? null : id;
@@ -4623,47 +4499,42 @@
             return;
           }
 
-          const copyBtn = e.target.closest('button[data-copy-past-bill]');
+          const copyBtn = e.target.closest('[data-copy-past-bill]');
           if (copyBtn) {
-            const id = copyBtn.getAttribute('data-copy-past-bill');
-            const b = state.bills.find(x => x.id === id);
-            if (!b) return;
-            const cashRec = Number(b.cashReceived != null ? b.cashReceived : b.total);
-            const chg = Number(b.changeDue != null ? b.changeDue : Math.max(0, cashRec - b.total));
-            const txt = buildBillCopyText({
-              title: b.payType === 'credit' ? 'ණය බිල්පත' : 'මුදල් බිල්පත',
-              billNo: b.billNo,
-              date: b.date,
-              time: b.time,
-              customerName: b.customerName || '',
-              items: b.items || [],
-              subtotal: b.subtotal != null ? b.subtotal : b.total,
-              discount: b.discount || 0,
-              total: b.total,
-              cashReceived: cashRec,
-              changeDue: chg,
-              remainingDue: b.payType === 'credit' ? Math.max(0, Number(b.total) - cashRec) : null
-            });
-            copyTextToClipboard(txt, `${b.billNo} බිල්පත කොපි කරන ලදී!`);
+            const b = state.bills.find(x => x.id === copyBtn.getAttribute('data-copy-past-bill'));
+            if (b) {
+              const text = buildBillCopyText({
+                title: b.payType === 'credit' ? 'ණය බිල්පත' : 'මුදල් බිල්පත',
+                billNo: b.billNo,
+                date: b.date,
+                time: b.time,
+                customerName: b.customerName || '',
+                items: b.items || [],
+                subtotal: b.subtotal != null ? b.subtotal : b.total,
+                discount: b.discount || 0,
+                total: b.total,
+                cashReceived: b.cashReceived != null ? b.cashReceived : b.total,
+                changeDue: b.changeDue != null ? b.changeDue : 0,
+                remainingDue: b.payType === 'credit'
+                  ? Math.max(0, Number(b.total) - Number(b.cashReceived || 0))
+                  : null
+              });
+              copyTextToClipboard(text, 'බිල්පත කොපි කරන ලදී!');
+            }
             return;
           }
 
-          const delBtn = e.target.closest('button[data-delete-past-bill]');
-          if (delBtn) {
-            const id = delBtn.getAttribute('data-delete-past-bill');
-            const b = state.bills.find(x => x.id === id);
-            requestTwoStepDelete(`${b ? `${b.billNo} (${b.date})` : 'මෙම බිල්පත'} මකන්නද?`, () => {
-              deletePastBillAndRecalculate(id);
-            });
+          const reopenBtn = e.target.closest('[data-reopen-past-bill]');
+          if (reopenBtn) {
+            const b = state.bills.find(x => x.id === reopenBtn.getAttribute('data-reopen-past-bill'));
+            if (b) openReceiptModal(b);
           }
         });
 
         document.getElementById('receipt-copy-btn').addEventListener('click', () => {
           if (!currentModalReceipt) return;
           const b = currentModalReceipt;
-          const cashRec = Number(b.cashReceived != null ? b.cashReceived : b.total);
-          const chg = Number(b.changeDue != null ? b.changeDue : Math.max(0, cashRec - b.total));
-          const txt = buildBillCopyText({
+          const text = buildBillCopyText({
             title: b.payType === 'credit' ? 'ණය බිල්පත' : 'මුදල් බිල්පත',
             billNo: b.billNo,
             date: b.date,
@@ -4673,52 +4544,59 @@
             subtotal: b.subtotal != null ? b.subtotal : b.total,
             discount: b.discount || 0,
             total: b.total,
-            cashReceived: cashRec,
-            changeDue: chg,
-            remainingDue: b.payType === 'credit' ? Math.max(0, Number(b.total) - cashRec) : null
+            cashReceived: b.cashReceived != null ? b.cashReceived : b.total,
+            changeDue: b.changeDue != null ? b.changeDue : 0,
+            remainingDue: b.payType === 'credit'
+              ? Math.max(0, Number(b.total) - Number(b.cashReceived || 0))
+              : null
           });
-          copyTextToClipboard(txt, 'බිල්පත කොපි කරන ලදී!');
+          copyTextToClipboard(text, 'බිල්පත කොපි කරන ලදී!');
         });
 
         document.getElementById('receipt-print-btn').addEventListener('click', () => window.print());
         document.getElementById('receipt-close-btn').addEventListener('click', () => {
           document.getElementById('receipt-modal').classList.add('hidden');
         });
+
+        document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
+        document.getElementById('confirm-ok-btn').addEventListener('click', handleConfirmOkClick);
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            checkAndHandleDayRollover(true);
+            updateLiveDateTimeHeader();
+          } else {
+            stopCameraScanner();
+          }
+        });
+        window.addEventListener('focus', () => {
+          checkAndHandleDayRollover(true);
+          updateLiveDateTimeHeader();
+        });
       }
 
-      async function boot() {
+      async function init() {
         initTheme();
         loadDatabase();
-
-        const initialToday = getTodayISO();
-        trackedCurrentDay = initialToday;
+        trackedCurrentDay = getTodayISO();
         try {
-          localStorage.setItem(LAST_OPEN_DAY_KEY, initialToday);
+          localStorage.setItem(LAST_OPEN_DAY_KEY, trackedCurrentDay);
         } catch (_) {}
-
-        syncAllCalendarsToDate(initialToday);
+        syncAllCalendarsToDate(trackedCurrentDay);
         bindEvents();
-        await verifyFirstLaunchGate();
+        refreshShopHeader();
+        setPaymentMode('cash');
         renderAll();
+        updateLiveDateTimeHeader();
+        setInterval(updateLiveDateTimeHeader, 1000);
+        await verifyFirstLaunchGate();
       }
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', boot);
+        document.addEventListener('DOMContentLoaded', init);
       } else {
-        boot();
+        init();
       }
-
-      window.addEventListener('focus', () => checkAndHandleDayRollover(true));
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          checkAndHandleDayRollover(true);
-        }
-      });
-
-      setInterval(() => {
-        updateLiveDateTimeHeader();
-        checkAndHandleDayRollover(true);
-      }, 1000);
     })();
   </script>
 </body>
